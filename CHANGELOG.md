@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-06 (tool row UI fix)
+CSS only (`public/css/messages.css`). A running agent/tool row no longer spins the status icons of its finished or failed child tools (selector now targets only the row's own icon), and nested tool rows no longer overflow their container (`min-width: 0`, `minmax(0, 1fr)` columns).
+
 ## 2026-11-19 (worktree decision closed)
 Docs only. The planned move to the CLI's `--worktree` is cancelled by the user: measured on CLI 2.1.314 in a scratch repo, it bases on `origin/main` instead of the local HEAD, drops the subfolder, writes no exclude line and leaves the worktree locked. The GUI keeps `lib/git/worktree*.js` (D5). Updated `DECISIONS.md`, `ARCHITECTURE.md`, `AGENT_CONTEXT.md`.
 
