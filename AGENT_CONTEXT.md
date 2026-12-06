@@ -5,7 +5,7 @@ _Last updated: 2026-11-24 (develop HEAD 12aec3e, pushed). History: CHANGELOG.md 
 Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code tab). Zero-npm-dependency Node.js server keeps one long-lived `claude -p --input-format stream-json --output-format stream-json` process per session and uses the CLI's control protocol. Built for a corporate Windows machine (closed/offline, no other terminal); target model is LOCAL (qwen via Ollama at `ANTHROPIC_BASE_URL`), Claude Code 2.1.246 (`npm pack @anthropic-ai/claude-code-win32-x64@2.1.246`). The dev machine runs the same CLI against Anthropic.
 
 ## Current State
-- Shipped: everything in spec.md (459 tests in 60 files pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
+- Shipped: everything in spec.md (469 tests in 61 files pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
 - Known limits and accepted security issues (closed network, single user: no auth on 127.0.0.1, cross-site GET mostly closed by `X-Claude-Gui: 1`): ARCHITECTURE.md -> Security; full lists in the archive.
 - Size budget ~150 lines per file; over: `lib/session-service.js` 181, `lib/session-runtime.js` 154, `public/js/panes/pane-changes.js` 153 (new logic goes into new modules).
 
@@ -23,25 +23,25 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - No API key: `CLAUDE_GUI_CONFIG=dev/config.fake.json CLAUDE_GUI_DATA=<temp> node server.js` (port 3738); `dev/fake-claude.js`, `dev/fake-ollama.js`.
 
 ## Key Patterns
-- CLI event format only in `lib/event-translator.js`; control calls in `lib/cli-process.js`; optional flags only if `--help` lists them (`lib/cli-capabilities.js`).
+- CLI event format only in `lib/event-translator.js` (+ `lib/task-events.js` for task events); control calls in `lib/cli-process.js`; optional flags only if `--help` lists them (`lib/cli-capabilities.js`).
 - One UI update path: broadcast -> SSE (`event-hub.js`, per-tab filter `lib/sync/subscriptions.js`) -> `public/js/events.js` -> views. Browser `fetch` to `/api/` goes through `public/js/api.js`.
 - Browser reaches Claude's files only via `lib/claude-files.js` kinds and `lib/cli-commands.js`; all git via `lib/git/run.js` under the repo lock; the conversation is the CLI's file (never store items; `pushExtra` for GUI-only).
 - Features get their own folder; ONE context-percentage function (`public/js/context/context-info.js`); significant actions are confirmed, never blocked (`risk.js`); UI never waits for the CLI (`peek*`, `ifRunning`).
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-06 Subagent rows in /tasks (panel + pane): model, prompt, depth, context bar (no bar without a window).
 - 2026-11-19 Worktree decision closed: GUI keeps creating worktrees with git (not the CLI's `--worktree`).
 - 2026-11-19 Worktree cleanup list, diff colors and side-by-side, dev servers from `launch.json`.
 - 2026-11-19 Chat without a project (`chat: true`, shared `<data>/chats`).
 - 2026-11-19 Flexible scheduling (`rule` kind); highlight.js; add selection to chat.
-- 2026-11-19 Keep-awake; branch-vs-base diff; timestamps and links; discard a file; Ctrl+F; local merge.
 
 ## Next Steps (detail: spec.md; DECISIONS.md)
 - [ ] First real-machine run: adjust `lib/event-translator.js`, check `/api/models` and the health dot, vision, files, imports, split view.
 - [ ] Real Ollama context window (`/api/show`, `/api/ps`), ring, 70% warning, "סכם ונקה".
 - [ ] Real CLI 2.1.246: `--settings` Stop hook, `--tools`, `mcp_toggle`, timestamps, rewind, `/btw`, elicitation, fallback model.
 - [ ] Windows: keep-awake, DST/sleep, scheduled `rule`, dev servers, editor, commit/push, worktree lock, terminals.
-- [ ] Visual checks: light theme, narrow window, dark chat folder, Edge preview, Hebrew keyboard shortcuts.
+- [ ] Manual browser check (user) of subagent rows in the /tasks panel and pane: known window, unknown window, nested depth, prompt staying open across redraws; background subagents and non-Haiku models untested. Also visual checks: light theme, narrow window, dark chat folder, Edge preview, Hebrew keyboard shortcuts.
 - [ ] Debt: split `session-service.js`, `session-runtime.js`, `pane-changes.js` at next change; Stop-hook cost; scoped worktree prune.
 - [ ] Confirm Desktop docs details (terminal output to context, Ctrl+`, plan buttons, launch.json format).
 - [ ] At the end of development: build one self-contained Hebrew RTL HTML manual-test checklist (pass/fail/skip, notes, localStorage, print report).

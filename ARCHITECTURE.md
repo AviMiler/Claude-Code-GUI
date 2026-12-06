@@ -185,12 +185,13 @@ Since 2026-11-16 also: the model-server gate (one turn at a time), the stall clo
 - A warm spare adopted by a session is its own process with its own baseline. Nothing is summed or stored for the session.
 
 ## Background tasks
-- `task_started` / `task_progress` / `task_notification` system events are normalized by `readTaskEvent` (event-translator);
+- `task_started` / `task_progress` / `task_notification` system events are normalized by `readTaskEvent` (`lib/task-events.js`, re-exported by event-translator; `task_started` also carries `spawnDepth` and the prompt cut to 2000 characters, since the whole list is rebroadcast on every progress event);
   `runtime-events.js` (`handleMessage`, part of `session-runtime`) passes them to the `onTask` hook and keeps `runtime.runningTasks`; `lib/task-tracker.js` holds the tasks
   per session in memory (never persisted, 50 per session); `session-events` broadcasts SSE `tasks` and `session-common` puts them in the session meta
 - When the CLI process ends for any reason, its running tasks become `killed`. Idle shutdown is skipped while a task runs
 - The panel (`panel-tasks.js`) and, since D12, the Background tasks pane (`tasks/tasks-pane.js`) stop a task and read its output with the no-token control requests `stop_task` / `get_task_output`
   (`/control` whitelist), through the shared `tasks/task-actions.js`; a CLI without them gives a neutral "not available" note
+- Subagent model and window: the task events carry neither, so `runtime-events.js` also reads the subagent's assistant events (`readSubagentModel`: `parent_tool_use_id` = the task's `toolUseId`) and calls the `onTaskModel` hook, which runs `lib/task-model.js` `noteTaskModel`: `task-tracker.setModel` (once per task and model), a broadcast, one cached `contextWindowFor` lookup, `setWindow`, a second broadcast. The model never comes from a request. A subagent's `usage.total_tokens` is its current context size, not a sum. `public/js/tasks/subagent-detail.js` draws it for both the panel and the pane, through `buildInfo` of `context-info.js`; with no window (Anthropic) it draws no bar (DECISIONS.md 2026-12-06)
 
 ## Prompt templates
 - A template is a CLI custom command: `lib/templates/template-store.js` lists, saves and removes `<configHome>/commands/<name>.md` (user scope, files only,
