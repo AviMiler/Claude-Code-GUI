@@ -18,7 +18,7 @@ const { createCorrections } = require('./fake-corrections'); const { fakeCatalog
 if (args.includes('--version')) { console.log('2.1.308 (Claude Code)'); process.exit(0); }
 if (args.includes('--help')) {
   console.log(`Usage: claude [options]\n  --model <model>${process.env.FAKE_NO_FALLBACK ? '' : '\n  --fallback-model <model>'}${process.env.FAKE_NO_SYSTEM_PROMPT_FILE ? '' : `\n  --append-system-prompt-file <file>${process.env.FAKE_NO_REPLACE_PROMPT ? '' : '\n  --system-prompt-file <file>'}`}${tools.help()}\n  --effort <level>\n  --agent <agent>\n  --add-dir <directories...>
-  --include-partial-messages\n  --replay-user-messages\n  --permission-prompts <target>\n  --fork-session${process.env.FAKE_NO_SETTINGS ? '' : '\n  --settings <file-or-json>'}
+  --include-partial-messages\n  --replay-user-messages\n  --permission-prompts <target>\n  --fork-session\n  --include-hook-events\n  --forward-subagent-text\n  --autocompact <auto|tokens>\n  --debug-file <path>\n  --restricted\n  --bare\n  --plugin-dir <path>${process.env.FAKE_NO_SETTINGS ? '' : '\n  --settings <file-or-json>'}
   --permission-mode <mode>  Permission mode (choices: "acceptEdits", "auto", "bypassPermissions", "manual", "dontAsk", "plan")
 Commands:\n  mcp  Configure MCP\n  plugin|plugins  Manage plugins\n  doctor  Check health`);
   process.exit(0);

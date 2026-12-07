@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-07 (seams for new CLI flags)
+No behavior change. Extension points for the coming CLI-flag features: `lib/cli-flags/prompt-tool.js`, `lib/cli-flags/stream-flags.js`, `buildArgs(..., extra)`, `lib/session-modes.js` (hooked into `session-options.js`), `lib/session-setting-keys.js` (one source for `SETTING_KEYS` / `RESTART_KEYS`); fake CLI `--help` lists the new flags. Argv unchanged; 472 tests.
+
 ## 2026-12-06 (subagent details in /tasks)
 Subagent rows (panel and pane) show model, prompt, depth and a context bar; the model comes from its assistant events. Departure: no bar when the window is unknown (not the 200K fallback, the real window was 1M). 469 tests; browser rendering unverified. See DECISIONS.md.
 
