@@ -1,6 +1,7 @@
 /** /color and the session options: extended thinking, the session's own system prompt, safe mode, and the session's color. */
 import { h } from '../dom.js';
-import { section, button, empty } from './kit.js';
+import { section, button, empty, cliOutput } from './kit.js';
+import { pickFolder } from '../folder-browser.js';
 import { COLORS } from '../session-color/palette.js';
 import { toolLimitsSection } from '../tool-limits/tool-limits-section.js';
 import { verifySection } from '../verify/verify-panel.js';
@@ -28,6 +29,36 @@ function promptSection(session, flags, apply, toast) {
       session.systemPrompt ? button('ניקוי', () => save({ systemPrompt: '' }), { variant: 'danger' }) : null));
 }
 
+const guard = (context, action) => () => action().catch(error => { if (!error?.cancelled) context.toast(error.message, 'error'); });
+
+/** --restricted / --bare: each only when the installed CLI lists the flag; they change on the next message (the process restarts with the conversation). */
+function modeSections(session, flags, apply, toast) {
+  const missing = flag => h('p', { class: 'detail-muted' }, `הגרסה המותקנת של Claude Code לא תומכת בכך (אין ${flag}).`);
+  const toggle = (key, label) => checkbox(label, Boolean(session[key]), value => apply({ [key]: value }).catch(error => toast(error.message, 'error')));
+  return [
+    section('מצב מוגבל', 'מסיר מ-Claude את הכלים שמריצים פקודות וקוד (Bash, PowerShell ודומיהם) ואת WebFetch, מתעלם מקבצי ההגדרות של המשתמש, הפרויקט והמחשב (settings.json), מגביל את כלי הקבצים לתיקיות הסשן, ומסרב למצב "הכול מותר". נכנס לתוקף בהודעה הבאה. הבדיקה האוטומטית של ה-GUI ממשיכה לעבוד, אבל הוא לא מסיר שרתי MCP.',
+      flags.includes('--restricted') ? toggle('restricted', 'מצב מוגבל') : missing('--restricted')),
+    section('מצב מינימלי (bare)', 'Claude Code מתחיל בלי hooks (גם הבדיקה האוטומטית של ה-GUI לא תרוץ), בלי קובצי CLAUDE.md שנטענים לבד, בלי זיכרון אוטומטי, ובלי פלאגינים מותקנים. ההתחברות רק עם ANTHROPIC_API_KEY: התחברות רגילה לחשבון (OAuth) לא נקראת, ולכן ייתכן שהסשן לא יצליח להתחבר, בעיקר מול שרת מקומי שמשתמש ב-ANTHROPIC_AUTH_TOKEN. נכנס לתוקף בהודעה הבאה.',
+      flags.includes('--bare') ? toggle('bare', 'מצב מינימלי') : missing('--bare')),
+  ];
+}
+
+/** `claude purge`: a preview (--dry-run) first, then a guarded delete (risk.js asks, and lists the GUI sessions that lose their history). */
+function purgeSection(context) {
+  const input = h('input', { dir: 'ltr', value: context.folder || '', placeholder: 'תיקיית הפרויקט' });
+  const output = h('div');
+  const folder = () => input.value.trim();
+  const preview = guard(context, async () => output.replaceChildren(cliOutput(await context.api.cli(['purge', '--dry-run', folder()], folder()))));
+  const purge = guard(context, async () => {
+    const result = await context.api.cli(['purge', '--yes', folder()], folder()); // guardedApi asks first
+    output.replaceChildren(cliOutput(result));
+    if (result.code === 0) context.toast('נתוני הפרויקט נמחקו');
+  });
+  return section('מחיקת נתוני פרויקט', 'מוחק מהמחשב הזה את השיחות, המשימות והיסטוריית הקבצים ש-Claude Code שמר על פרויקט (claude purge). אי אפשר לבטל. סשנים של ה-GUI בתיקייה הזו יאבדו את ההיסטוריה שלהם. אפשר רק תיקייה שה-GUI מכיר. קודם "תצוגה מקדימה", שלא מוחקת כלום.',
+    h('div', { class: 'panel-toolbar' }, input, button('עיון…', async () => { const dir = await pickFolder(folder() || context.folder); if (dir) input.value = dir; }, { iconName: 'folder' }),
+      button('תצוגה מקדימה', preview), button('מחיקה…', purge, { variant: 'danger' })), output);
+}
+
 export function renderSessionOptionsPanel(body, context) {
   const { session } = context;
   if (!session) { body.append(empty('אפשרויות הסשן שייכות לסשן. פתח או צור סשן כדי לשנות אותן.')); return; }
@@ -44,5 +75,6 @@ export function renderSessionOptionsPanel(body, context) {
     promptSection(session, flags, apply, context.toast), toolLimitsSection(context),
     verifySection(session, context),
     section('מצב בטוח', 'בסשן הזה תמיד אדם מאשר: אי אפשר לעבור למצב "הכול מותר" או למצב האוטומטי, והם מוסתרים מהתפריטים. זה לא מגביל את Claude בתוך המצבים האחרים, ולא את פקודות ה-! ועורך הקבצים שאתה מפעיל בעצמך.',
-      checkbox('מצב בטוח', Boolean(session.safeMode), safeMode => apply({ safeMode }).catch(error => context.toast(error.message, 'error')))));
+      checkbox('מצב בטוח', Boolean(session.safeMode), safeMode => apply({ safeMode }).catch(error => context.toast(error.message, 'error')))),
+    ...modeSections(session, flags, apply, context.toast), purgeSection(context));
 }
