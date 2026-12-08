@@ -8,8 +8,8 @@ import { toolMeta } from '../render-tools.js';
 
 const isTool = node => node.matches?.('details.tool');
 const isGroup = node => node.matches?.('details.tool-group');
-// Hidden in this mode, so it does not split a run of tools (thinking in Normal; empty text never exists as a node).
-const isSkippable = (node, mode) => mode === 'normal' && node.matches?.('details.thinking');
+// Does not split a run of tools: thinking in Normal (hidden there; empty text never exists as a node) and a hook run's line.
+const isSkippable = (node, mode) => node.matches?.('.hook-row') || (mode === 'normal' && node.matches?.('details.thinking'));
 
 /** Summary of a group: how many calls, which verbs, and whether any still runs or failed. */
 function summarize(group) {
