@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-08 (size-budget split)
+No behavior change. `session-service.js` 179→83 (new `session-create.js`, `session-delete.js`), `session-runtime.js` 154→116 (new `runtime-control.js`), `pane-changes.js` 153→128 (new `changes-comments.js`); exports unchanged. 472 tests; no browser run.
+
 ## 2026-12-07 (seams for new CLI flags)
 No behavior change. Extension points for the coming CLI-flag features: `lib/cli-flags/prompt-tool.js`, `lib/cli-flags/stream-flags.js`, `buildArgs(..., extra)`, `lib/session-modes.js` (hooked into `session-options.js`), `lib/session-setting-keys.js` (one source for `SETTING_KEYS` / `RESTART_KEYS`); fake CLI `--help` lists the new flags. Argv unchanged; 472 tests.
 

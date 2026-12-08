@@ -7,7 +7,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 ## Current State
 - Shipped: everything in spec.md (469 tests in 61 files pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
 - Known limits and accepted security issues (closed network, single user: no auth on 127.0.0.1, cross-site GET mostly closed by `X-Claude-Gui: 1`): ARCHITECTURE.md -> Security; full lists in the archive.
-- Size budget ~150 lines per file; over: `lib/session-service.js` 181, `lib/session-runtime.js` 154, `public/js/panes/pane-changes.js` 153 (new logic goes into new modules).
+- Size budget ~150 lines per file; none over since 2026-12-08 (new logic goes into new modules).
 
 ## Standing Rules (set by the user)
 - Workflow: develop is pushed; main is untouched until the user tests on the closed machine; `.claude/worktrees/` agent worktrees are cleaned only after that; the user deletes `C:\repo` himself; the user's `config.json` / `config.json.bak` are never committed or edited.
@@ -42,6 +42,6 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - [ ] Real CLI 2.1.246: `--settings` Stop hook, `--tools`, `mcp_toggle`, timestamps, rewind, `/btw`, elicitation, fallback model.
 - [ ] Windows: keep-awake, DST/sleep, scheduled `rule`, dev servers, editor, commit/push, worktree lock, terminals.
 - [ ] Manual browser check (user) of subagent rows in the /tasks panel and pane: known window, unknown window, nested depth, prompt staying open across redraws; background subagents and non-Haiku models untested. Also visual checks: light theme, narrow window, dark chat folder, Edge preview, Hebrew keyboard shortcuts.
-- [ ] Debt: split `session-service.js`, `session-runtime.js`, `pane-changes.js` at next change; Stop-hook cost; scoped worktree prune.
+- [ ] Debt: Stop-hook cost; scoped worktree prune.
 - [ ] Confirm Desktop docs details (terminal output to context, Ctrl+`, plan buttons, launch.json format).
 - [ ] At the end of development: build one self-contained Hebrew RTL HTML manual-test checklist (pass/fail/skip, notes, localStorage, print report).
