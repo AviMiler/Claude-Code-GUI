@@ -20,8 +20,9 @@ describe('cli-flags seams', () => {
     assert.deepEqual(promptToolArgs({ id: 's1' }, () => true), ['--permission-prompt-tool', 'stdio']);
   });
 
-  test('streamFlagArgs adds nothing yet', () => {
-    assert.deepEqual(streamFlagArgs(() => true), []);
+  test('streamFlagArgs adds the hook-event and subagent-text flags only when listed (see hook-events.test.js)', () => {
+    assert.deepEqual(streamFlagArgs(() => false), []);
+    assert.deepEqual(streamFlagArgs(() => true), ['--include-hook-events', '--forward-subagent-text']);
   });
 
   test('buildArgs appends extra last, and nothing without it', () => {

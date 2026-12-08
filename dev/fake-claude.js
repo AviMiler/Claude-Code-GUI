@@ -109,6 +109,7 @@ async function turn(prompt) {
     if (/elicit/.test(prompt)) out({ type: 'assistant', message: { content: [{ type: 'text', text: `תשובת ה-GUI לבקשת MCP: ${JSON.stringify(await elicit(out, waiting, `elic-${++counter}`, /elicit-url/.test(prompt) ? 'url' : 'form'))}` }] }, parent_tool_use_id: null, session_id: sessionId });
     if (/task/.test(prompt)) startTask(); if (/stall/.test(prompt)) await stall(out, sessionId, () => interrupted);
     await require('./fake-loop').run(prompt, out, sessionId, () => interrupted, sleep); // loop keywords
+    await require('./fake-hooks').run(prompt, out, sessionId, args, sleep); // "hooks" / "subtext" keywords (fake-hooks.js)
     if (/edit(?!loop)/.test(prompt)) out({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'toolu_edit', name: 'Edit', input: { file_path: 'C:\\repo\\app.js', old_string: 'const a = 1;\nconst b = 2;', new_string: 'const a = 1;\nconst b = 3;\nconst c = 4;' } }] }, parent_tool_use_id: null, session_id: sessionId });
     if (/todo/.test(prompt)) out({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'toolu_todo', name: 'TodoWrite', input: { todos: [{ content: 'Read code', status: 'completed', activeForm: 'Reading' }, { content: 'Write fix', status: 'in_progress', activeForm: 'Writing fix' }, { content: 'Run tests', status: 'pending', activeForm: 'Running tests' }] } }] }, parent_tool_use_id: null, session_id: sessionId });
     const heard = corrections.drain(); // the step before the answer: corrections that came during the tools join here
