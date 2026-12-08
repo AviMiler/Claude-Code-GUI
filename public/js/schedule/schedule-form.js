@@ -30,11 +30,14 @@ export function scheduleForm(task, { api, toast, capabilities, folder, onDone })
   const model = h('input', { value: draft.model || '', dir: 'ltr', spellcheck: false, placeholder: 'ברירת המחדל של ה-GUI' });
   const effort = select(EFFORT_LEVELS, draft.effort || '');
   const active = h('input', { type: 'checkbox', checked: draft.active !== false });
-  const supportsNoPrompts = Boolean(capabilities?.flags?.includes('--permission-prompts'));
-  const noPrompts = h('input', { type: 'checkbox', checked: draft.noPrompts === true, disabled: !supportsNoPrompts });
-  const noPromptsHint = supportsNoPrompts
+  const viaFlag = Boolean(capabilities?.flags?.includes('--permission-prompts'));
+  const viaDontAsk = !viaFlag && Boolean(capabilities?.permissionModes?.includes('dontAsk'));
+  const noPrompts = h('input', { type: 'checkbox', checked: draft.noPrompts === true, disabled: !viaFlag && !viaDontAsk });
+  const noPromptsHint = viaFlag
     ? 'כל פעולה שהייתה דורשת אישור נדחית אוטומטית (לא מאושרת). מצב ההרשאות עדיין מחליט על כל השאר. ההרצה לא תחכה לאדם.'
-    : 'גרסת Claude Code המותקנת לא תומכת באפשרות הזו (--permission-prompts): ההרצה תמשיך לבקש אישור כרגיל.';
+    : viaDontAsk
+      ? 'בגרסת Claude Code המותקנת האפשרות הזו מעבירה את המשימה למצב "אל תשאל (דחה)" במקום מצב ההרשאות שנבחר: כל מה שאין לו כלל שמתיר אותו נדחה (למשל עריכות במצב "קבל עריכות"). ההרצה לא תחכה לאדם.'
+      : 'גרסת Claude Code המותקנת לא תומכת באפשרות הזו (אין --permission-prompts ואין מצב dontAsk): ההרצה תמשיך לבקש אישור כרגיל.';
   const schedule = scheduleFields(draft.schedule, api.schedule);
 
   async function save(event) {

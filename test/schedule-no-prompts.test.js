@@ -38,3 +38,14 @@ test('noPrompts + a CLI that lists --permission-prompts: "none" and no stdio too
 test('noPrompts on a CLI without the flag keeps today\'s behavior', () => {
   assert.deepEqual(promptToolArgs({ noPrompts: true }, hasNot), ['--permission-prompt-tool', 'stdio']);
 });
+
+const { runSettings } = require('../lib/schedule/no-prompts');
+const caps = (flags, permissionModes) => ({ flags, permissionModes });
+
+test('runSettings: flag wins, dontAsk is the fallback, otherwise nothing changes', () => {
+  const task = { noPrompts: true, mode: 'acceptEdits' };
+  assert.deepEqual(runSettings(task, caps(['--permission-prompts'], ['acceptEdits', 'dontAsk'])), { mode: 'acceptEdits', noPrompts: true });
+  assert.deepEqual(runSettings(task, caps([], ['acceptEdits', 'dontAsk'])), { mode: 'dontAsk', noPrompts: false });
+  assert.deepEqual(runSettings(task, caps([], ['acceptEdits'])), { mode: 'acceptEdits', noPrompts: false });
+  assert.deepEqual(runSettings({ mode: 'plan' }, caps(['--permission-prompts'], ['dontAsk'])), { mode: 'plan', noPrompts: false });
+});
