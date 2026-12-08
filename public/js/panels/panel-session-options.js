@@ -50,6 +50,7 @@ function purgeSection(context) {
   const folder = () => input.value.trim();
   const preview = guard(context, async () => output.replaceChildren(cliOutput(await context.api.cli(['purge', '--dry-run', folder()], folder()))));
   const purge = guard(context, async () => {
+    if (!folder()) throw new Error('בחר תיקיית פרויקט');
     const result = await context.api.cli(['purge', '--yes', folder()], folder()); // guardedApi asks first
     output.replaceChildren(cliOutput(result));
     if (result.code === 0) context.toast('נתוני הפרויקט נמחקו');

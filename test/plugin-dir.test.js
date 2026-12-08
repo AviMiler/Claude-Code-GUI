@@ -45,3 +45,12 @@ describe('checkPluginDirs', () => {
     assert.ok(shim.args.length === 2);
   });
 });
+
+describe('stored entries', () => {
+  test('an entry already stored need not exist again; a new missing one is still refused; a drive root is refused', () => {
+    const gone = path.join(folder, 'gone-later');
+    assert.deepEqual(checkPluginDirs([gone, folder], [gone]), [gone, folder]);
+    status(() => checkPluginDirs([gone]), 400);
+    status(() => checkPluginDirs([path.parse(folder).root]), 400);
+  });
+});
