@@ -4,6 +4,7 @@
  */
 import { api } from './api.js';
 import { ask } from './ui.js';
+import { state } from './state.js';
 
 /** Slash commands that act on the Anthropic account or start work outside this computer (from the 2.1.246 catalog). */
 const OUTWARD_COMMANDS = {
@@ -76,7 +77,19 @@ function cliReasons(args) {
   if (group === 'plugin' && action === 'marketplace' && (sub === 'add' || sub === 'update')) {
     reasons.push('מוסיף/מעדכן מקור פלאגינים מהרשת או מתיקייה – הקוד שבו יוכל להיות מותקן.');
   }
+  if (group === 'purge' && !args.includes('--dry-run')) reasons.push(...purgeReasons(args[args.length - 1]));
   return reasons;
+}
+
+const flatPath = path => String(path || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+/** `claude purge <folder>`: what it deletes, that it cannot be undone, and which GUI sessions lose their conversation. */
+function purgeReasons(folder) {
+  const own = [...state.sessions.values()].filter(session => flatPath(session.cwd) === flatPath(folder));
+  const running = own.filter(session => session.status !== 'idle');
+  return [`ימחקו מהמחשב הזה, לצמיתות ובלי אפשרות ביטול, כל השיחות (transcripts), המשימות והיסטוריית הקבצים של הפרויקט ${folder}. הקבצים של הפרויקט עצמו לא ייגעו.`,
+    own.length ? `${own.length} סשנים של ה-GUI בתיקייה הזו (${own.map(session => session.name).slice(0, 5).join(', ')}) יאבדו את ההיסטוריה שלהם ולא יוכלו להמשיך את השיחה (resume).` : null,
+    running.length ? `${running.length} מהם פעילים עכשיו: עדיף לעצור או לסגור אותם קודם, אחרת המחיקה עלולה להיכשל בחלקה.` : null].filter(Boolean);
 }
 
 /** Same interface as `api`, with confirmations on the significant calls. Used by every panel. */

@@ -1,11 +1,32 @@
 /** /plugin: installed and available plugins, marketplaces, via `claude plugin ... --json`. */
 import { h } from '../dom.js';
 import { section, list, row, badge, button, load, empty, tabs, cliOutput } from './kit.js';
+import { pickFolder } from '../folder-browser.js';
+import { confirmRisk } from '../risk.js';
 
 const TABS = [{ id: 'installed', label: 'מותקנים' }, { id: 'available', label: 'זמינים להתקנה' }, { id: 'marketplaces', label: 'Marketplaces' }];
 let currentTab = 'installed';
 
 const pluginId = plugin => plugin.id || plugin.pluginId || (plugin.marketplace ? `${plugin.name}@${plugin.marketplace}` : plugin.name);
+
+/** Plugin folders / .zip files this session loads with --plugin-dir (this session only; nothing is installed). */
+function pluginDirsSection(session, context) {
+  const dirs = session.pluginDirs || [];
+  if (!(context.capabilities?.flags || []).includes('--plugin-dir')) {
+    return section('פלאגינים לסשן הזה', null, h('p', { class: 'detail-muted' }, 'הגרסה המותקנת של Claude Code לא תומכת בכך (אין --plugin-dir).'));
+  }
+  const input = h('input', { dir: 'ltr', placeholder: 'C:\\path\\to\\plugin  ·  C:\\path\\to\\plugin.zip' });
+  const save = async (next, reasons = []) => {
+    try { await confirmRisk('פלאגין מקומי', reasons, 'הוספה'); await context.updateSession({ pluginDirs: next }); context.rerender(); }
+    catch (error) { if (!error?.cancelled) context.toast(error.message, 'error'); }
+  };
+  const add = () => input.value.trim() && save([...dirs, input.value.trim()], [`הנתיב: ${input.value.trim()}`, 'פלאגין הוא קוד (פקודות, hooks, שרתי MCP) שירוץ בתוך Claude Code בסשן הזה, עם ההרשאות של הסשן.',
+    'הוא נטען רק לסשן הזה ולא מותקן. נכנס לתוקף בהודעה הבאה (Claude Code מופעל מחדש עם השיחה הקיימת).']);
+  return section('פלאגינים לסשן הזה', 'תיקייה (או קובץ zip) של פלאגין שנטענת לסשן הזה בלבד, בלי התקנה ובלי marketplace. תיקייה של כמה פלאגינים טוענת כל אחד מהם. הנתיב חייב להיות קיים.',
+    dirs.length ? list(dirs.map(dir => row({ title: h('code', { dir: 'ltr' }, dir), actions: [button('הסרה', () => save(dirs.filter(item => item !== dir)), { variant: 'danger' })] }))) : empty('אין פלאגינים מקומיים בסשן'),
+    h('div', { class: 'panel-toolbar' }, input, button('עיון…', async () => { const dir = await pickFolder(input.value.trim() || context.folder); if (dir) input.value = dir; }, { iconName: 'folder' }),
+      button('הוספה', add, { variant: 'primary' })));
+}
 
 export function renderPluginsPanel(body, context) {
   const content = h('div');
@@ -79,6 +100,6 @@ export function renderPluginsPanel(body, context) {
     strip.replaceChildren(tabs(TABS, tab, show));
     ({ installed, available, marketplaces })[tab]();
   }
-  body.append(strip, content, section('פלט', null, output));
+  body.append(...(context.session ? [pluginDirsSection(context.session, context)] : []), strip, content, section('פלט', null, output));
   show(currentTab);
 }
