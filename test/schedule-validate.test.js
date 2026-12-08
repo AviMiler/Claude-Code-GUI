@@ -18,7 +18,7 @@ const rejects = (body, pattern) => assert.throws(() => validateTask(body, rules)
 
 test('a valid task is rebuilt from known fields with defaults', () => {
   const task = validateTask({ ...good, extra: 'x', id: 'evil' }, rules);
-  assert.deepEqual(task, { name: 'דוח', prompt: 'סכם', folder: path.resolve(folder), mode: 'acceptEdits', model: '', effort: '', active: true, schedule: { kind: 'daily', time: '09:00' } });
+  assert.deepEqual(task, { name: 'דוח', prompt: 'סכם', folder: path.resolve(folder), mode: 'acceptEdits', model: '', effort: '', active: true, noPrompts: false, schedule: { kind: 'daily', time: '09:00' } });
   assert.equal(validateTask({ ...good, mode: 'manual' }, rules).mode, 'default');
 });
 
