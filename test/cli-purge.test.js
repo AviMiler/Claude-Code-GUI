@@ -57,3 +57,7 @@ describe('checkPurge', () => {
     assert.ok(checkPurge(['purge', odd], config));
   });
 });
+
+describe('dry-run with yes', () => {
+  test('refused together: --yes deletes for real', () => { status(() => checkPurge(['purge', '--dry-run', '--yes', known], config), 400); });
+});

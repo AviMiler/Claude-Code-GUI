@@ -20,7 +20,7 @@ function pluginDirsSection(session, context) {
     try { await confirmRisk('פלאגין מקומי', reasons, 'הוספה'); await context.updateSession({ pluginDirs: next }); context.rerender(); }
     catch (error) { if (!error?.cancelled) context.toast(error.message, 'error'); }
   };
-  const add = () => input.value.trim() && save([...dirs, input.value.trim()], ['פלאגין הוא קוד (פקודות, hooks, שרתי MCP) שירוץ בתוך Claude Code בסשן הזה, עם ההרשאות של הסשן.',
+  const add = () => input.value.trim() && save([...dirs, input.value.trim()], [`הנתיב: ${input.value.trim()}`, 'פלאגין הוא קוד (פקודות, hooks, שרתי MCP) שירוץ בתוך Claude Code בסשן הזה, עם ההרשאות של הסשן.',
     'הוא נטען רק לסשן הזה ולא מותקן. נכנס לתוקף בהודעה הבאה (Claude Code מופעל מחדש עם השיחה הקיימת).']);
   return section('פלאגינים לסשן הזה', 'תיקייה (או קובץ zip) של פלאגין שנטענת לסשן הזה בלבד, בלי התקנה ובלי marketplace. תיקייה של כמה פלאגינים טוענת כל אחד מהם. הנתיב חייב להיות קיים.',
     dirs.length ? list(dirs.map(dir => row({ title: h('code', { dir: 'ltr' }, dir), actions: [button('הסרה', () => save(dirs.filter(item => item !== dir)), { variant: 'danger' })] }))) : empty('אין פלאגינים מקומיים בסשן'),

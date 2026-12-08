@@ -54,3 +54,7 @@ describe('stored entries', () => {
     status(() => checkPluginDirs([path.parse(folder).root]), 400);
   });
 });
+
+describe('review fixes', () => {
+  test('a UNC path is refused', () => { assert.ok(pathProblem('\\server\share\p')); });
+});
