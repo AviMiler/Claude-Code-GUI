@@ -353,6 +353,10 @@ The browser loads metadata (`/api/state`), then the items of the sessions on scr
   `color` apply at once. A fork copies all but `color` (`copiedOptions`). `cli-capabilities.js` flag detection now sees camelCase flags
   (`--[a-z][A-Za-z-]+`). See spec.md "Session options: thinking, system prompt, safe mode, color"
 
+## CLI 2.1.314 flag batch (2026-12-08, DECISIONS.md)
+- Stream flags (`cli-flags/stream-flags.js`): `--include-hook-events` makes the CLI emit hook events; `lib/hook-events.js` turns each into a `hook` item that is a GUI extra (`pushExtra`, kept in `sessions.json`) because the CLI file holds none; `--forward-subagent-text` only fills the already-nested subagent items. Per-session `restricted` / `bare` live in `session-modes.js` (restart keys, copied by forks), `pluginDirs` are validated in `plugin-dirs.js`; every flag is passed only when `--help` lists it (2.1.246 lacks `--restricted` and `--permission-prompts`).
+- Prompt-free scheduled runs: `schedule/no-prompts.js` `runSettings` chooses `--permission-prompts none` (through `cli-flags/prompt-tool.js`), else mode `dontAsk`, else nothing; never an approval. `claude purge` goes through `cli-purge.js` (one known folder, no `--all`), the confirmation is in the browser (`risk.js`).
+
 ## Responsiveness
 - The CLI's startup (seconds) is paid while typing (step 0), not after Enter
 - Menus never wait for the CLI: `peekCatalog` gives what is cached, built-in commands show at once, the catalog is
