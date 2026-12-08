@@ -56,5 +56,5 @@ describe('stored entries', () => {
 });
 
 describe('review fixes', () => {
-  test('a UNC path is refused', () => { assert.ok(pathProblem('\\server\share\p')); });
+  test('a UNC path is refused', () => { assert.ok(pathProblem('\\\\server\\share\\p')); });
 });
