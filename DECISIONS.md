@@ -1,5 +1,10 @@
 # Decisions
 
+## [2026-12-08] No `--autocompact` from the local window and no `--debug-file` toggle (the user's decision)
+**Decision:** Neither is built; `/autocompact` stays a command sent to the CLI.
+**Alternatives considered:** Pass `--autocompact` from the model server's window; a per-session debug log viewable in the status panel.
+**Why:** The user said they are not needed after the explanation (2026-12-08).
+
 ## [2026-12-08] Hook runs are GUI extras (`pushExtra`, persisted in `sessions.json`), not rebuilt from the CLI file (a flagged departure)
 **Decision:** With `--include-hook-events` each `system/hook_response` becomes a `hook` item (name, event, outcome, exit code, output cut at 2000 characters, duration timed by the server from `hook_started`, so approximate), added with `pushExtra`. Silent successful Stop hooks are hidden; the GUI's own verify hook (exit 2 on purpose) is hidden by the same rule as the "Stop hook error" notice (`isHiddenHook`). Hook rows do not split tool groups and are hidden in focus view.
 **Alternatives considered:** Not showing hooks; showing them live only; rebuilding them from the CLI file.
