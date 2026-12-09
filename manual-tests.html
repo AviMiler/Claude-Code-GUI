@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>בדיקות ידניות – Claude GUI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#222; --mut:#6b6b6b; --line:#ddd; --ok:#1f8a4c; --bad:#c62828; --skip:#8a6d1f; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); margin: 0; line-height: 1.55; }
+  header { position: sticky; top: 0; background: #2b2a28; color: #fff; padding: 10px 20px; z-index: 5; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  .totals span { margin-inline-end: 12px; font-weight: 600; }
+  .t-ok { color: #6fd39a; } .t-bad { color: #ff8a80; } .t-skip { color: #f0c96b; }
+  header button { padding: 5px 12px; border: 0; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  .intro { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
+  h2 { font-size: 17px; margin: 26px 0 8px; border-bottom: 2px solid #2b2a28; padding-bottom: 4px; }
+  .test { background: var(--card); border: 1px solid var(--line); border-inline-start: 5px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+  .test.ok { border-inline-start-color: var(--ok); } .test.bad { border-inline-start-color: var(--bad); } .test.skip { border-inline-start-color: var(--skip); }
+  .test h3 { font-size: 15px; margin: 0 0 4px; }
+  .test .id { color: var(--mut); font-weight: 400; margin-inline-end: 6px; }
+  .test ol { margin: 4px 0; padding-inline-start: 22px; font-size: 14px; }
+  .expect { font-size: 14px; margin: 4px 0 8px; } .expect b { color: var(--ok); }
+  .btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .btns button { border: 1px solid var(--line); background: #fafafa; border-radius: 6px; padding: 4px 14px; cursor: pointer; font-size: 13px; }
+  .btns button.on-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .btns button.on-bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .btns button.on-skip { background: var(--skip); color: #fff; border-color: var(--skip); }
+  textarea { width: 100%; margin-top: 6px; min-height: 34px; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; resize: vertical; }
+  code { background: #eee; padding: 0 4px; border-radius: 3px; direction: ltr; unicode-bidi: embed; }
+  #report { display: none; }
+  @media print {
+    header, main { display: none; }
+    #report { display: block; padding: 10px; font-size: 12px; }
+    #report h1 { font-size: 18px; } #report table { width: 100%; border-collapse: collapse; }
+    #report td, #report th { border: 1px solid #999; padding: 3px 6px; text-align: right; vertical-align: top; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>בדיקות ידניות – Claude GUI</h1>
+  <div class="totals" id="totals"></div>
+  <button onclick="window.print()">הדפס דוח</button>
+  <button onclick="resetAll()">אפס הכל</button>
+</header>
+<main>
+  <div class="intro">
+    רק בדיקות שדורשות את המכונה האמיתית (Windows, CLI אמיתי 2.1.246, qwen מקומי) – כל השאר כבר נבדק ב־596 הבדיקות האוטומטיות.
+    סמן ✔ עבר / ✘ נכשל / ↷ דילוג, ורשום הערה בכל כשל. ההתקדמות נשמרת אוטומטית בדפדפן. אצל כשל – תעביר לי את ה־ID וההערה.
+  </div>
+  <div id="list"></div>
+</main>
+<section id="report"></section>
+
+<script>
+const GROUPS = [
+ { title: "א. הרצה ראשונה אמיתית (הכי חשוב)", tests: [
+  { id:"A1", t:"שיחה רגילה מתחילה עד סוף",
+    steps:["<code>node server.js</code> ופתח http://127.0.0.1:3737","צור סשן בתיקייה אמיתית ושלח הודעה פשוטה"],
+    ok:"התשובה מוזרמת, מופיעה במלואה, אין שגיאה בלוג השרת ואין פריט שבור/ריק בשיחה." },
+  { id:"A2", t:"נקודת הבריאות והרשימת מודלים",
+    steps:["הסתכל על נקודת בריאות המודל ליד שורת המודל","פתח את בורר המודלים"],
+    ok:"הנקודה ירוקה (לא אדומה כשהתורים עובדים) והמודל המקומי מופיע ברשימה." },
+  { id:"A3", t:"תמונה וקובץ",
+    steps:["הדבק/צרף תמונה ושאל מה בה","צרף קובץ טקסט ובקש לסכם אותו"],
+    ok:"המודל מתייחס לתוכן התמונה ולתוכן הקובץ בפועל." },
+  { id:"A4", t:"בקשת הרשאה: אישור ודחייה",
+    steps:["בקש ממנו להריץ פקודת shell פשוטה → אשר","בקש עריכת קובץ → דחה"],
+    ok:"אחרי אישור הפעולה רצה; אחרי דחייה הקובץ לא השתנה והשיחה ממשיכה." },
+  { id:"A5", t:"עצירה באמצע תור",
+    steps:["שלח בקשה ארוכה ולחץ עצור באמצע","שלח הודעה חדשה"],
+    ok:"התור נעצר מיד, והודעה חדשה נענית בלי להיתקע." },
+  { id:"A6", t:"המשך שיחה אחרי הפעלה מחדש",
+    steps:["עצור את השרת והפעל מחדש","פתח את הסשן הקודם ושלח הודעה"],
+    ok:"ההיסטוריה מוצגת במלואה וההמשך מתייחס להקשר הקודם." },
+  { id:"A7", t:"תצוגת פיצול עם שני סשנים חיים",
+    steps:["פתח שני סשנים בפיצול ושלח הודעה לכל אחד במקביל"],
+    ok:"כל אחד מזרים בחלון שלו בלי ערבוב ובלי קפיאה." }
+ ]},
+ { title: "ב. מודל מקומי (Ollama)", tests: [
+  { id:"B1", t:"חלון ההקשר האמיתי והטבעת",
+    steps:["נהל שיחה ארוכה עם qwen","עקוב אחרי טבעת ההקשר / כרטיס השימוש"],
+    ok:"האחוז סביר ביחס לחלון האמיתי של Ollama (<code>num_ctx</code>), לא תקוע על 0% ולא קופץ ל־100%." },
+  { id:"B2", t:"אזהרת 70% ו\"סכם ונקה\"",
+    steps:["הגע ל־70% הקשר","לחץ \"סכם ונקה\""],
+    ok:"מופיעה אזהרה פעם אחת; אחרי הלחיצה נפתחת שיחה נקייה עם סיכום שנשמר." },
+  { id:"B3", t:"אימות אוטומטי (Stop hook)",
+    steps:["הפעל בדיקה אוטומטית שנכשלת (למשל פקודה שמחזירה קוד 2)","סיים תור"],
+    ok:"ה־hook רץ ב־CLI 2.1.246, הכשל מוחזר למודל והוא מתקן; כשהבדיקה עוברת התור נסגר." }
+ ]},
+ { title: "ג. CLI 2.1.246 – דברים שרק הוא יודע", tests: [
+  { id:"C1", t:"הגבלת כלים ו־MCP",
+    steps:["בלוח הכלים כבה כלי אחד (למשל Bash) ובקש להשתמש בו","כבה/הדלק שרת MCP"],
+    ok:"הכלי החסום לא מופעל; המתג של ה־MCP משפיע ללא שגיאה." },
+  { id:"C2", t:"חזרה לאחור (Rewind)",
+    steps:["אחרי שני תורות עם עריכת קובץ, בצע rewind לנקודה קודמת (קבצים + שיחה)"],
+    ok:"הקובץ והשיחה חוזרים למצב הנכון, ושליחת הודעה אחריו עובדת." },
+  { id:"C3", t:"תיקון באמצע תור ו־/btw",
+    steps:["באמצע תור ארוך שלח תיקון","שאל שאלה צדדית עם <code>/btw</code>"],
+    ok:"התיקון נקלט לתור; ה־/btw נענה בלשונית נפרדת בלי להפריע." },
+  { id:"C3b", t:"זמני הודעות",
+    steps:["הסתכל על שעות ההודעות בשיחה"],
+    ok:"השעות נכונות (לא NaN / 1970 / הזזה של שעות)." }
+ ]},
+ { title: "ד. Windows אמיתי", tests: [
+  { id:"D1", t:"נתיב עם רווחים/עברית",
+    steps:["הפעל סשן עם אימות אוטומטי ופרומפט מערכת, כשתיקיית הנתונים או הפרויקט עם רווח/עברית בנתיב"],
+    ok:"ה־hook ופרומפט המערכת נטענים ללא שגיאת ציטוט." },
+  { id:"D2", t:"Keep-awake",
+    steps:["הדלק keep-awake בלוח הסטטוס","השאר משימה רצה והמתן עד מעבר לזמן שינה רגיל"],
+    ok:"המחשב לא נרדם; אם נחסם ע\"י מדיניות – כתוב \"לא זמין\" ולא קורס." },
+  { id:"D3", t:"משימה מתוזמנת",
+    steps:["צור משימה מתוזמנת לעוד 2–3 דקות (גם אחת מסוג <code>rule</code>)"],
+    ok:"רצה בזמן, תוצאתה מופיעה, ולא רצה פעמיים." },
+  { id:"D4", t:"שרת פיתוח ועורך",
+    steps:["הפעל שרת פיתוח מ־<code>launch.json</code> (npm אמיתי)","לחץ \"פתח בעורך\" על קובץ"],
+    ok:"השרת עולה ונפתח בתצוגה מקדימה; העורך נפתח על הקובץ הנכון." },
+  { id:"D5", t:"Commit ו־Push אמיתיים",
+    steps:["בחלונית Changes עשה commit ואז push לרימוט האמיתי (עם הרשאות)"],
+    ok:"ה־commit נוצר, ה־push מצליח; כשל הרשאה מוצג כהודעה ברורה ולא תקיעה." },
+  { id:"D6", t:"סשן ב־worktree",
+    steps:["צור סשן עם worktree, ערוך קובץ, מזג את הענף, ואז מחק את ה־worktree"],
+    ok:"המיזוג עובד והמחיקה מצליחה (גם עם נעילה) בלי להשאיר תיקייה תקועה." },
+  { id:"D7", t:"טרמינל וחלונית Changes",
+    steps:["פתח לשונית טרמינל (cmd ו־PowerShell) והרץ פקודה","בחלונית Changes על ריפו אמיתי עם קבצי CRLF ושמות בעברית – חזור על hunk אחד"],
+    ok:"הפלט נכון; ה־diff מוצג נכון והחזרת ה־hunk לא משחיתה את הקובץ." }
+ ]},
+ { title: "ה. תכונות חדשות (דצמבר)", tests: [
+  { id:"E1", t:"שורות hook ושורות subagent",
+    steps:["הרץ turn שמפעיל hook של המשתמש → הרחב את השורה","בקש מ־subagent לעבוד ופתח <code>/tasks</code>: חלון ידוע, חלון לא ידוע, subagent מקונן"],
+    ok:"שורת ה־hook נפתחת לפלט; בחלונית ה־tasks הפרטים של ה־subagent נשארים פתוחים בזמן עדכונים." },
+  { id:"E2", t:"מצבים restricted / bare ו־noPrompts",
+    steps:["הדלק restricted בסשן ונסה לעבור ל־bypassPermissions","צור משימה מתוזמנת עם \"בלי בקשות אישור\""],
+    ok:"restricted מסרב ל־bypass; ה־noPrompts רץ בלי בקשות. ב־2.1.246: נתיב <code>dontAsk</code> עובד ו־restricted מוסתר." },
+  { id:"E3", t:"תיקיות plugin ו־purge",
+    steps:["הוסף תיקיית plugin מקומית ובדוק שנטענת","הרץ purge על תיקייה (קודם dry-run, אחר כך אמיתי)"],
+    ok:"ה־plugin זמין בסשן; ה־purge מבקש אישור, מוחק, ומסיר רק את סשני ה־GUI של אותה תיקייה." },
+  { id:"E4", t:"דיאלוג launch.json ותפריט עץ הקבצים",
+    steps:["פתח את דיאלוג launch.json ואת תפריט הקליק הימני בעץ הקבצים"],
+    ok:"הפורמט תואם את ה־launch.json האמיתי של Desktop והתפריט פועל." }
+ ]},
+ { title: "ו. מראה ומקלדת", tests: [
+  { id:"F1", t:"ערכת נושא בהירה, חלון צר ו־Edge",
+    steps:["עבור לערכה בהירה ובדוק צ'אט, Files ו־Changes","צמצם את החלון מתחת ל־560px","פתח תצוגה מקדימה ב־Edge"],
+    ok:"אין טקסט בלתי קריא, אין גלישה, התפריט הצדדי הופך למגירה, התצוגה המקדימה נטענת." },
+  { id:"F2", t:"קיצורי מקלדת במקלדת עברית",
+    steps:["נסה <code>Ctrl+F</code>, <code>Ctrl+Shift+M</code>, <code>Ctrl+;</code>, <code>Ctrl+Alt+W</code> כשהמקלדת בעברית"],
+    ok:"הקיצורים עובדים בלי להחליף שפה." },
+  { id:"F3", t:"שיחה בלי פרויקט",
+    steps:["פתח \"שיחה בלי פרויקט\", שלח הודעות, סגור והמשך"],
+    ok:"מזרים, נשמר, ממשיך אחרי טעינה מחדש; עובד גם בערכה כהה/בהירה." }
+ ]}
+];
+
+const KEY = "claude-gui-manual-tests-v1";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const all = GROUPS.flatMap(g => g.tests);
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  for (const g of GROUPS) {
+    const h = document.createElement("h2"); h.textContent = g.title; list.appendChild(h);
+    for (const t of g.tests) {
+      const s = state[t.id] || {};
+      const d = document.createElement("div");
+      d.className = "test " + (s.r || "");
+      d.id = "t-" + t.id;
+      d.innerHTML = `<h3><span class="id">${t.id}</span>${t.t}</h3>
+        <ol>${t.steps.map(x => `<li>${x}</li>`).join("")}</ol>
+        <div class="expect"><b>צפוי:</b> ${t.ok}</div>
+        <div class="btns">
+          <button data-r="ok" class="${s.r==='ok'?'on-ok':''}">✔ עבר</button>
+          <button data-r="bad" class="${s.r==='bad'?'on-bad':''}">✘ נכשל</button>
+          <button data-r="skip" class="${s.r==='skip'?'on-skip':''}">↷ דילוג</button>
+        </div>
+        <textarea placeholder="הערות (חובה בכשל: מה ראית, הודעת שגיאה)">${(s.n||"").replace(/</g,"&lt;")}</textarea>`;
+      d.querySelectorAll("button").forEach(b => b.onclick = () => {
+        const cur = state[t.id] || {};
+        cur.r = cur.r === b.dataset.r ? "" : b.dataset.r;
+        state[t.id] = cur; save(); render();
+      });
+      d.querySelector("textarea").oninput = e => { state[t.id] = { ...(state[t.id]||{}), n: e.target.value }; save(); totals(); };
+      list.appendChild(d);
+    }
+  }
+  totals();
+}
+
+function totals() {
+  const c = { ok:0, bad:0, skip:0 };
+  all.forEach(t => { const r = (state[t.id]||{}).r; if (c[r] !== undefined) c[r]++; });
+  const left = all.length - c.ok - c.bad - c.skip;
+  document.getElementById("totals").innerHTML =
+    `<span class="t-ok">עבר ${c.ok}</span><span class="t-bad">נכשל ${c.bad}</span><span class="t-skip">דילוג ${c.skip}</span><span>נותרו ${left}/${all.length}</span>`;
+  buildReport(c, left);
+}
+
+function buildReport(c, left) {
+  const label = { bad:"נכשל", ok:"עבר", skip:"דילוג", "":"לא נבדק", undefined:"לא נבדק" };
+  const order = { bad:0, "":1, undefined:1, skip:2, ok:3 };
+  const rows = [...all].sort((a,b) => order[(state[a.id]||{}).r] - order[(state[b.id]||{}).r])
+    .map(t => { const s = state[t.id]||{}; const n = (s.n||"").replace(/</g,"&lt;");
+      return `<tr><td>${t.id}</td><td>${t.t}</td><td>${label[s.r]}</td><td>${n}</td></tr>`; }).join("");
+  document.getElementById("report").innerHTML =
+    `<h1>דוח בדיקות ידניות – Claude GUI</h1><p>תאריך: ${new Date().toLocaleString("he-IL")}<br>
+     עבר ${c.ok} · נכשל ${c.bad} · דילוג ${c.skip} · לא נבדק ${left} (מתוך ${all.length})</p>
+     <table><tr><th>ID</th><th>בדיקה</th><th>תוצאה</th><th>הערות</th></tr>${rows}</table>`;
+}
+
+function resetAll() { if (confirm("למחוק את כל התוצאות?")) { state = {}; save(); render(); } }
+render();
+</script>
+</body>
+</html>
