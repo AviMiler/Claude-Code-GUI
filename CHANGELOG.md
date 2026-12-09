@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (restricted guards, purge cleanup)
+`restricted` now refuses bypass on every path (permission answer 400; create/fork/import/schedule demote to `default`, safe mode too); mode menus hide refused modes. A successful `purge --yes` deletes the GUI sessions of exactly that folder and toasts the count. 534 tests; browser unverified.
+
 ## 2026-12-08 (CLI 2.1.314 flags: hook runs, no-prompt schedules, session modes, plugin dirs, purge)
 Hook rows and subagent text in the thread; scheduled `noPrompts` (`--permission-prompts none`, else mode `dontAsk`); per-session `restricted` / `bare`, `--plugin-dir`, `claude purge`. Departures: hooks are GUI extras; `dontAsk` replaces the task's mode. 512 tests; browser and 2.1.246 unverified. DECISIONS.md.
 

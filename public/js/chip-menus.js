@@ -17,7 +17,7 @@ export function createChipMenus({ actions, getComposer, getSession = activeSessi
   return {
     onModeMenu(anchor) {
       const current = getSession()?.mode || state.draft.mode;
-      showDropdown(anchor, [{ section: 'מצב הרשאות · Shift+Tab' }, ...availableModes(state.capabilities.permissionModes, getSession()?.safeMode).map(mode => ({
+      showDropdown(anchor, [{ section: 'מצב הרשאות · Shift+Tab' }, ...availableModes(state.capabilities.permissionModes, getSession()).map(mode => ({
         icon: mode.icon, title: mode.label, desc: mode.description, checked: mode.value === current, onSelect: () => actions.setMode(mode.value),
       })), { icon: 'shield', title: 'כללי הרשאה…', hint: '/permissions', onSelect: () => actions.openPanel('permissions') }]);
     },

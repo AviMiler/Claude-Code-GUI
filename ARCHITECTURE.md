@@ -347,8 +347,9 @@ The browser loads metadata (`/api/state`), then the items of the sessions on scr
   `thinkingOff` -> env `MAX_THINKING_TOKENS=0` (`session-env.js` `withSessionEnv`, applied by `startProcess` in `session-runtime.js`, so it
   covers a restart and a spare adoption path the same way; no flag); `systemPrompt` + `systemPromptMode` -> a file in
   `<data>/session-settings/<id>.system-prompt.md` passed as `--append-system-prompt-file` / `--system-prompt-file` only when `--help` lists
-  the flag (`session-prompt.js`; never argv text, because `quoteForCmd` refuses `%` and mangles quotes); `safeMode` -> `requireMode(mode, safe)`
-  in `session-common.js` with the rule in `session-safe-mode.js` (forbids `bypassPermissions` and `auto`); `color` -> a whitelisted key
+  the flag (`session-prompt.js`; never argv text, because `quoteForCmd` refuses `%` and mangles quotes); `safeMode` / `restricted` -> `requireMode(mode, {safeMode, restricted})`
+  (PATCH, permission answer) and `startMode` (create/fork demote to `default`) in `session-common.js`, with the rule in `session-safe-mode.js`
+  (safe mode forbids `bypassPermissions` and `auto`, restricted forbids `bypassPermissions`); `color` -> a whitelisted key
   (`session-color.js`), GUI only, never reaches the CLI. Restart keys: `thinkingOff`, `systemPrompt`, `systemPromptMode`; `safeMode` and
   `color` apply at once. A fork copies all but `color` (`copiedOptions`). `cli-capabilities.js` flag detection now sees camelCase flags
   (`--[a-z][A-Za-z-]+`). See spec.md "Session options: thinking, system prompt, safe mode, color"

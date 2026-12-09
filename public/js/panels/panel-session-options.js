@@ -5,6 +5,7 @@ import { pickFolder } from '../folder-browser.js';
 import { COLORS } from '../session-color/palette.js';
 import { toolLimitsSection } from '../tool-limits/tool-limits-section.js';
 import { verifySection } from '../verify/verify-panel.js';
+import { refreshLightRows } from '../cli-list/light-rows.js';
 
 const checkbox = (label, checked, onChange) => {
   const box = h('input', { type: 'checkbox', checked });
@@ -43,7 +44,7 @@ function modeSections(session, flags, apply, toast) {
   ];
 }
 
-/** `claude purge`: a preview (--dry-run) first, then a guarded delete (risk.js asks, and lists the GUI sessions that lose their history). */
+/** `claude purge`: a preview (--dry-run) first, then a guarded delete (risk.js asks, and lists the GUI sessions the server deletes after it succeeds). */
 function purgeSection(context) {
   const input = h('input', { dir: 'ltr', value: context.folder || '', placeholder: 'תיקיית הפרויקט' });
   const output = h('div');
@@ -53,9 +54,12 @@ function purgeSection(context) {
     if (!folder()) throw new Error('בחר תיקיית פרויקט');
     const result = await context.api.cli(['purge', '--yes', folder()], folder()); // guardedApi asks first
     output.replaceChildren(cliOutput(result));
-    if (result.code === 0) context.toast('נתוני הפרויקט נמחקו');
+    if (result.code !== 0) return;
+    const removed = result.removedSessions?.length || 0;
+    context.toast(removed ? `נתוני הפרויקט נמחקו, ו-${removed} סשנים נמחקו מהרשימה` : 'נתוני הפרויקט נמחקו');
+    refreshLightRows(); // the conversations the CLI deleted must not stay in the sidebar's CLI list
   });
-  return section('מחיקת נתוני פרויקט', 'מוחק מהמחשב הזה את השיחות, המשימות והיסטוריית הקבצים ש-Claude Code שמר על פרויקט (claude purge). אי אפשר לבטל. סשנים של ה-GUI בתיקייה הזו יאבדו את ההיסטוריה שלהם. אפשר רק תיקייה שה-GUI מכיר. קודם "תצוגה מקדימה", שלא מוחקת כלום.',
+  return section('מחיקת נתוני פרויקט', 'מוחק מהמחשב הזה את השיחות, המשימות והיסטוריית הקבצים ש-Claude Code שמר על פרויקט (claude purge). אי אפשר לבטל. סשנים של ה-GUI בתיקייה הזו (לא סשנים ב-worktree שלהם ולא צ\'אטים) יימחקו גם הם מהרשימה, ואלה שרצים יופסקו. אפשר רק תיקייה שה-GUI מכיר. קודם "תצוגה מקדימה", שלא מוחקת כלום.',
     h('div', { class: 'panel-toolbar' }, input, button('עיון…', async () => { const dir = await pickFolder(folder() || context.folder); if (dir) input.value = dir; }, { iconName: 'folder' }),
       button('תצוגה מקדימה', preview), button('מחיקה…', purge, { variant: 'danger' })), output);
 }
