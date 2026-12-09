@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (worktree debt)
+Unarchive restores a worktree under the repo lock (409 while a commit/merge runs); the worktree list describes 4 entries at a time. 596 tests.
+
 ## 2026-12-09 (launch.json and Files menu as in the Desktop docs)
 `launch.json`: comments/BOM, `program`/`args`, port 3000, `autoPort` (free port + `PORT`), origin-only local `url` incl. `*.localhost`, attach entries, `${workspaceFolder}`. Files tree rows get the full file menu + "העתקת שם הקובץ". 594 tests; browser unverified.
 
