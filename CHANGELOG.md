@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (scoped worktree cleanup; Stop hook kept)
+No repo-wide `git worktree prune`: only the record of the GUI worktree being handled is dropped, when its folder is gone (`forgetWorktree`). Stop-hook cost measured (60-100 ms) and kept (DECISIONS.md). 544 tests.
+
 ## 2026-12-09 (mode backstop, purge failures)
 A mode the CLI reports that safe mode / restricted refuse is pulled back to `default` (once per run, re-armed on restart); a fork whose mode was replaced says so; purge reports sessions it could not delete. 541 tests; browser unverified.
 

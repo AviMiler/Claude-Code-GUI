@@ -1,5 +1,10 @@
 # Decisions
 
+## [2026-12-09] The verify Stop hook stays installed in every session (the user's decision)
+**Decision:** Keep it; the debt item is closed as measured and negligible.
+**Alternatives considered:** Install the hook only for folders with a saved, enabled check.
+**Why:** A turn that edited nothing already skips the check (`editedThisTurn`); what is left is one node spawn plus a local HTTP call, about 60-100 ms per turn. The alternative contradicts spec.md (a new check would need a CLI restart).
+
 ## [2026-12-08] No `--autocompact` from the local window and no `--debug-file` toggle (the user's decision)
 **Decision:** Neither is built; `/autocompact` stays a command sent to the CLI.
 **Alternatives considered:** Pass `--autocompact` from the model server's window; a per-session debug log viewable in the status panel.

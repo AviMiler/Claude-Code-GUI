@@ -5,7 +5,7 @@ _Last updated: 2026-12-09 (develop, pushed). History: CHANGELOG.md (older: CHANG
 Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code tab). Zero-npm-dependency Node.js server keeps one long-lived `claude -p --input-format stream-json --output-format stream-json` process per session and uses the CLI's control protocol. Built for a corporate Windows machine (closed/offline, no other terminal); target model is LOCAL (qwen via Ollama at `ANTHROPIC_BASE_URL`), Claude Code 2.1.246 (`npm pack @anthropic-ai/claude-code-win32-x64@2.1.246`). The dev machine runs the same CLI against Anthropic.
 
 ## Current State
-- Shipped: everything in spec.md (541 tests pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
+- Shipped: everything in spec.md (544 tests pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
 - Known limits and accepted security issues (closed network, single user: no auth on 127.0.0.1, cross-site GET mostly closed by `X-Claude-Gui: 1`): ARCHITECTURE.md -> Security; full lists in the archive.
 - Size budget ~150 lines per file; none over since 2026-12-08 (new logic goes into new modules).
 
@@ -30,11 +30,11 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-09 Scoped worktree record cleanup; Stop-hook cost kept (negligible).
 - 2026-12-09 `restricted` guarded on every path, CLI-reported refused modes pulled back; purge deletes that folder's GUI sessions.
 - 2026-12-08 CLI 2.1.314 flags: hook rows + subagent text, scheduled `noPrompts`, `restricted`/`bare`, plugin dirs, `claude purge`.
 - 2026-12-08 Seams and size split (no behavior change).
 - 2026-12-06 Subagent rows in /tasks (panel + pane): model, prompt, depth, context bar (no bar without a window).
-- 2026-11-19 Worktree decision closed: GUI keeps creating worktrees with git (not the CLI's `--worktree`).
 
 ## Next Steps (detail: spec.md; DECISIONS.md)
 - [ ] First real-machine run: adjust `lib/event-translator.js`, check `/api/models` and the health dot, vision, files, imports, split view.
@@ -42,5 +42,5 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - [ ] Real CLI 2.1.246: `--settings` Stop hook, `--tools`, `mcp_toggle`, timestamps, rewind, `/btw`, elicitation, fallback model.
 - [ ] Windows (real machine): keep-awake, DST/sleep, scheduled `rule`, dev servers, editor, commit/push, worktree lock, terminals.
 - [ ] Manual checks (user) of hook rows, the `noPrompts` form, restricted/bare, plugin dirs, purge and its session cleanup (also on 2.1.246: `dontAsk` path, `restricted` hidden), and a browser check of subagent rows in the /tasks panel and pane: known window, unknown window, nested depth, prompt staying open across redraws; background subagents and non-Haiku models untested. Also visual checks: light theme, narrow window, dark chat folder, Edge preview, Hebrew keyboard shortcuts.
-- [ ] Debt: Stop-hook cost; scoped worktree prune; Desktop docs details (Ctrl+`, plan buttons, launch.json format).
+- [ ] Desktop docs check (2026-12-09): launch.json fields (comments, `autoPort`, `program`/`args`, `${workspaceFolder}`, port 3000, url-only entry) and Files pane (auto-save default, right-click items) unchecked; Ctrl+` matches.
 - [ ] At the end of development: build one self-contained Hebrew RTL HTML manual-test checklist (pass/fail/skip, notes, localStorage, print report).
