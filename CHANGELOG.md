@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (files tree arrow)
+A closed folder's chevron now points left in the RTL UI (it pointed right); LTR mirrored.
+
 ## 2026-12-09 (side pane area: simpler tabs)
 User decision: one top bar "חלונית צד" button shows / hides the area (tabs kept); the per-pane icons are gone. Tabs always show title and x and wrap; "+" opens other panes, a hide button beside it. Browser-checked on the fake CLI.
 
