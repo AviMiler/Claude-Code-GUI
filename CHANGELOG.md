@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (mode backstop, purge failures)
+A mode the CLI reports that safe mode / restricted refuse is pulled back to `default` (once per run, re-armed on restart); a fork whose mode was replaced says so; purge reports sessions it could not delete. 541 tests; browser unverified.
+
 ## 2026-12-09 (restricted guards, purge cleanup)
 `restricted` now refuses bypass on every path (permission answer 400; create/fork/import/schedule demote to `default`, safe mode too); mode menus hide refused modes. A successful `purge --yes` deletes the GUI sessions of exactly that folder and toasts the count. 534 tests; browser unverified.
 

@@ -56,7 +56,8 @@ function purgeSection(context) {
     output.replaceChildren(cliOutput(result));
     if (result.code !== 0) return;
     const removed = result.removedSessions?.length || 0;
-    context.toast(removed ? `נתוני הפרויקט נמחקו, ו-${removed} סשנים נמחקו מהרשימה` : 'נתוני הפרויקט נמחקו');
+    const failed = result.failedSessions?.length || 0;
+    context.toast(`נתוני הפרויקט נמחקו${removed ? `, ו-${removed} סשנים נמחקו מהרשימה` : ''}${failed ? `. ${failed} סשנים לא נמחקו` : ''}`, failed ? 'error' : undefined);
     refreshLightRows(); // the conversations the CLI deleted must not stay in the sidebar's CLI list
   });
   return section('מחיקת נתוני פרויקט', 'מוחק מהמחשב הזה את השיחות, המשימות והיסטוריית הקבצים ש-Claude Code שמר על פרויקט (claude purge). אי אפשר לבטל. סשנים של ה-GUI בתיקייה הזו (לא סשנים ב-worktree שלהם ולא צ\'אטים) יימחקו גם הם מהרשימה, ואלה שרצים יופסקו. אפשר רק תיקייה שה-GUI מכיר. קודם "תצוגה מקדימה", שלא מוחקת כלום.',

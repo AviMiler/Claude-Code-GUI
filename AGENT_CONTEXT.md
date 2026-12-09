@@ -5,7 +5,7 @@ _Last updated: 2026-12-09 (develop, pushed). History: CHANGELOG.md (older: CHANG
 Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code tab). Zero-npm-dependency Node.js server keeps one long-lived `claude -p --input-format stream-json --output-format stream-json` process per session and uses the CLI's control protocol. Built for a corporate Windows machine (closed/offline, no other terminal); target model is LOCAL (qwen via Ollama at `ANTHROPIC_BASE_URL`), Claude Code 2.1.246 (`npm pack @anthropic-ai/claude-code-win32-x64@2.1.246`). The dev machine runs the same CLI against Anthropic.
 
 ## Current State
-- Shipped: everything in spec.md (534 tests pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
+- Shipped: everything in spec.md (541 tests pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
 - Known limits and accepted security issues (closed network, single user: no auth on 127.0.0.1, cross-site GET mostly closed by `X-Claude-Gui: 1`): ARCHITECTURE.md -> Security; full lists in the archive.
 - Size budget ~150 lines per file; none over since 2026-12-08 (new logic goes into new modules).
 
@@ -30,7 +30,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
-- 2026-12-09 `restricted` guarded on every path; purge `--yes` deletes that folder's GUI sessions.
+- 2026-12-09 `restricted` guarded on every path, CLI-reported refused modes pulled back; purge deletes that folder's GUI sessions.
 - 2026-12-08 CLI 2.1.314 flags: hook rows + subagent text, scheduled `noPrompts`, `restricted`/`bare`, plugin dirs, `claude purge`.
 - 2026-12-08 Seams and size split (no behavior change).
 - 2026-12-06 Subagent rows in /tasks (panel + pane): model, prompt, depth, context bar (no bar without a window).

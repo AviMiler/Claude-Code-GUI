@@ -49,18 +49,18 @@ describe('which sessions a purge of a folder removes', () => {
     { id: 'd', cwd: 'C:\\Work\\App', chat: true }, { id: 'e', cwd: 'C:\\Work\\App-wt', worktree: { source: 'C:\\Work\\App' } }, { id: 'f' },
   ];
   test('same folder (slashes, trailing slash and, on Windows, case do not matter); not a subfolder, a worktree of it, a chat or a session without a folder', () => {
-    assert.deepEqual(sessionsOfFolder('C:\\Work\\App', sessions, true).map(session => session.id), ['a', 'b']);
+    assert.deepEqual(sessionsOfFolder(sessions, 'C:\\Work\\App', true).map(session => session.id), ['a', 'b']);
   });
   test('off Windows the case counts', () => {
-    assert.deepEqual(sessionsOfFolder('C:\\Work\\App', sessions, false).map(session => session.id), ['a']);
-    assert.deepEqual(sessionsOfFolder('c:/work/app', sessions, false).map(session => session.id), ['b']);
+    assert.deepEqual(sessionsOfFolder(sessions, 'C:\\Work\\App', false).map(session => session.id), ['a']);
+    assert.deepEqual(sessionsOfFolder(sessions, 'c:/work/app', false).map(session => session.id), ['b']);
   });
   test('the browser confirmation (public/js/purge-sessions.js) lists exactly the same sessions', async () => {
     const browser = await import('../public/js/purge-sessions.js');
     for (const windows of [true, false]) {
       for (const folder of ['C:\\Work\\App', 'c:/work/app', 'C:\\Work\\App\\sub', 'D:\\none']) {
         assert.deepEqual(browser.sessionsOfFolder(sessions, folder, windows).map(session => session.id),
-          sessionsOfFolder(folder, sessions, windows).map(session => session.id), `${folder} windows=${windows}`);
+          sessionsOfFolder(sessions, folder, windows).map(session => session.id), `${folder} windows=${windows}`);
       }
     }
   });
@@ -73,6 +73,20 @@ describe('purge --yes through runCliCommand', () => {
     assert.equal(result.code, 0);
     assert.deepEqual([...result.removedSessions].sort(), [ids.idle, ids.running, ids.archived].sort());
     assert.deepEqual(present(ids), ['chat', 'inWorktree', 'other']);
+  });
+  test('a session whose delete throws is reported in failedSessions; the others are still deleted', async () => {
+    const ids = scenario();
+    const runtime = require('../lib/session-runtime');
+    const kill = runtime.kill;
+    runtime.kill = id => { if (id === ids.running) throw new Error('boom'); return kill(id); };
+    const logged = console.error;
+    console.error = () => {};
+    try {
+      const result = await runCliCommand(config(0), { args: ['purge', '--yes', project], cwd: project });
+      assert.deepEqual(result.failedSessions, [ids.running]);
+      assert.deepEqual([...result.removedSessions].sort(), [ids.idle, ids.archived].sort());
+      assert.deepEqual(present(ids), ['chat', 'inWorktree', 'other', 'running']);
+    } finally { runtime.kill = kill; console.error = logged; }
   });
   test('a failed purge (non-zero exit) deletes nothing', async () => {
     const ids = scenario();
