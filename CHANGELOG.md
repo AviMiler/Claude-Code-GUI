@@ -3,7 +3,7 @@
 Older entries: CHANGELOG-archive.md.
 
 ## 2026-12-09 (default folder)
-On Windows the default folder for a new session (when `defaultCwd` is empty) is `C:\`; the welcome page's recent-folders list keeps the last 5 (was 8). Code `lib/config.js`, `public/js/state.js`. Not browser-checked.
+On Windows the default folder for a new session (when `defaultCwd` is empty) is `C:\`; the welcome page's recent-folders list keeps the last 5 (was 8). Code `lib/config.js`, `public/js/state.js`. The folder picker (עיון) with no folder given, or a missing one, opens `C:\` too (`lib/workspace-info.js`). Not browser-checked.
 
 ## 2026-12-09 (JSON editors)
 The settings-file editors (קובצי הגדרות) indent on Enter (keeps the indent, deeper after { or [, splits {}), show a live syntax error with line and column, and have an "עיצוב (הזחה)" button. Code `public/js/panels/json-assist.js`. Browser-checked the helper only, not the panel.
