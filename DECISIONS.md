@@ -1,5 +1,10 @@
 # Decisions
 
+## [2026-12-09] Side pane area: one top bar button, the tab strip manages the panes (the user's decision)
+**Decision:** The 8 per-pane top bar icons (and their overflow menu) are replaced by one "חלונית צד" button that shows / hides the whole area and keeps its tabs. The tab strip is the only place to manage panes: tabs always show title and a visible x, a "+" menu opens the other panes, a hide button at the strip edge. Shortcuts keep their behaviour.
+**Alternatives considered:** Keep the per-pane icons but make each one only open / switch, closing only by the tab's x.
+**Why:** The user found it unclear what is open and how to open / close: two places did the same thing, one icon did three things by state, background tabs shrank to icons and hid their x. Departure from Desktop's per-pane top bar toggles, said out loud.
+
 ## [2026-12-09] `.claude/launch.json` follows the Desktop docs, with two departures
 **Decision:** The format of the Desktop docs (comments, `program`/`args`, port 3000, `autoPort` with `PORT`, origin-only local `url`, attach entries, `${workspaceFolder}`). A `url` that is not this machine stays refused; `autoVerify` is accepted and ignored. A busy port is replaced by default; `*.localhost` is also accepted in the preview address box.
 **Alternatives considered:** Keep the strict subset (a Desktop-written file would be refused); accept external urls with a prompt.

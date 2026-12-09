@@ -68,7 +68,7 @@ function refresh() {
     onCopyLink: () => session && copySessionLink(session.id), onFork: () => actions.fork(), onClear: () => actions.clear(), onExport: () => actions.exportChat(),
     onFocus: () => actions.toggleFocus(), onDelete: () => actions.remove(), onSplit: () => split.toggle(), onPin: () => session && actions.setPinned(session.id, !session.pinned),
     onArchive: () => actions.archive(), onUnarchive: () => actions.unarchive(),
-    onTogglePane: id => panes.toggle(id), paneOpen: id => panes.isOpen(id), paneActive: id => panes.isActive(id),
+    onToggleArea: () => panes.toggleArea(), areaShown: () => panes.isAreaShown(), paneActive: id => panes.isActive(id),
     viewMode: () => thread.view.mode(), onViewMode: mode => thread.view.setMode(mode),
   });
   els.topbar.dataset.sessionId = els.welcome.dataset.sessionId = String(session?.id ?? '');

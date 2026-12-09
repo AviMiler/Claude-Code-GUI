@@ -12,7 +12,7 @@ const CHAT_PEEK = 56; // otherwise a strip of the chat stays visible beside it
 /**
  * @param {{workspace:HTMLElement, area:HTMLElement, onToggle:()=>void}} options onToggle: the drawer opened or closed
  *   (the host redraws and the top bar updates its pressed buttons)
- * @returns {{setNarrow:(narrow:boolean)=>void, narrow:()=>boolean, isOpen:()=>boolean, open:(triggerId:string)=>void,
+ * @returns {{setNarrow:(narrow:boolean)=>void, narrow:()=>boolean, isOpen:()=>boolean, open:()=>void,
  *   close:()=>void, width:(wanted:number)=>string, shown:()=>void}}
  */
 export function createPaneDrawer({ workspace, area, onToggle }) {
@@ -22,7 +22,7 @@ export function createPaneDrawer({ workspace, area, onToggle }) {
   let narrow = false;
   let isOpen = false;
   let focusPending = false;
-  let trigger = null; // { node, id }: where focus goes back to on close
+  let trigger = null; // the element that opened it: where focus goes back to on close
 
   function apply() {
     const overlay = narrow && isOpen;
@@ -44,21 +44,19 @@ export function createPaneDrawer({ workspace, area, onToggle }) {
     apply();
   }
 
-  function open(triggerId) {
+  function open() {
     if (!narrow) return;
     const node = document.activeElement;
-    trigger = { node: node && node !== document.body && !area.contains(node) ? node : null, id: triggerId };
+    trigger = node && node !== document.body && !area.contains(node) ? node : null;
     isOpen = true;
     focusPending = true;
     apply();
   }
 
   function restoreFocus() {
-    const node = trigger?.node?.isConnected && !trigger.node.closest('[inert]') ? trigger.node : null;
+    const node = trigger?.isConnected && !trigger.closest('[inert]') ? trigger : null;
     // The top bar is rebuilt on every change, so the button that opened the drawer is usually a new node by now.
-    const toggle = trigger?.id && document.querySelector(`.topbar [data-pane-toggle="${trigger.id}"]`);
-    const overflow = document.querySelector('.topbar .pane-toggles.collapsed .pane-overflow');
-    const target = node || (toggle?.offsetParent ? toggle : null) || overflow;
+    const target = node || document.querySelector('.topbar .pane-area-toggle');
     trigger = null;
     target?.focus({ preventScroll: true });
   }

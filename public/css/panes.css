@@ -15,31 +15,30 @@
 .pane-body > p.detail-muted:only-child { margin: 14px 4px; padding: 18px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius);
   line-height: 1.6; text-align: center; }
 
-/* Tab strip: one tab per open pane, the shown one raised onto the pane's own background (pane-tabs.js) */
-.pane-tabs { display: flex; flex: none; gap: 2px; align-items: flex-end; min-height: 40px; padding: 6px 6px 0; overflow-x: auto; overflow-y: hidden;
-  border-bottom: 1px solid var(--border); scrollbar-width: none; }
-.pane-tabs::-webkit-scrollbar { display: none; }
-.pane-tab { position: relative; display: flex; flex: none; align-items: center; min-width: 0; height: 33px; margin-bottom: -1px;
-  border: 1px solid transparent; border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; color: var(--muted); }
+/* Tab strip (pane-tab-bar.js, pane-tabs.js): every open pane is a chip with its full title and an x; when they do not fit on
+   one row they wrap to the next, so nothing open is ever hidden or cut. "+" and hide stay at the row's end. */
+.pane-tabbar { display: flex; flex: none; align-items: flex-start; min-width: 0; border-bottom: 1px solid var(--border); }
+.pane-tabs { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; padding: 6px; }
+.pane-tab-actions { display: flex; flex: none; gap: 2px; align-items: center; padding: 6px 4px 6px 6px; }
+.pane-bar-button { width: 28px; height: 28px; color: var(--muted); }
+.pane-bar-button .icon { width: 16px; height: 16px; }
+.pane-tab { position: relative; display: flex; flex: none; align-items: center; max-width: 100%; height: 28px;
+  border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--muted); }
 .pane-tab:hover { background: var(--surface-2); color: var(--text-2); }
-.pane-tab.active { border-color: var(--border); background: var(--bg-sidebar); color: var(--text); }
-.pane-tab.active::before { content: ""; position: absolute; inset-inline: 8px; top: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
-.pane-tab-main { display: flex; gap: 6px; align-items: center; min-width: 0; height: 100%; padding-inline: 10px 4px; border: 0; border-radius: inherit;
+.pane-tab.active { border-color: var(--border-strong); background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.pane-tab-main { display: flex; flex: 1; gap: 6px; align-items: center; min-width: 0; height: 100%; padding-inline: 9px 2px; border: 0; border-radius: inherit;
   background: none; color: inherit; font: 600 13px var(--font-ui); cursor: pointer; }
 .pane-tab-main > .icon { flex: none; width: 15px; height: 15px; }
 .pane-tab.active .pane-tab-main > .icon { color: var(--accent); }
 .pane-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-tab-main:focus-visible, .pane-tab-close:focus-visible { outline-offset: -2px; }
-.pane-tab-close { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; margin-inline-end: 4px;
-  padding: 0; border: 0; border-radius: 5px; background: none; color: var(--muted); cursor: pointer; visibility: hidden; }
+.pane-tab-close { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; margin-inline-end: 3px;
+  padding: 0; border: 0; border-radius: 5px; background: none; color: var(--muted); opacity: .6; cursor: pointer; }
 .pane-tab-close .icon { width: 13px; height: 13px; }
-.pane-tab-close:hover { background: var(--surface-3); color: var(--text); }
-.pane-tab.active .pane-tab-close, .pane-tab:hover .pane-tab-close, .pane-tab:focus-within .pane-tab-close { visibility: visible; }
-/* Titles that do not fit (pane-tabs.js adds "compact"): background tabs show their icon only, the title is the tooltip. */
-.pane-tabs.compact .pane-tab:not(.active) .pane-tab-title { display: none; }
-.pane-tabs.compact .pane-tab:not(.active) .pane-tab-main { padding-inline: 9px 2px; }
-.pane-tabs.compact .pane-tab:not(.active):not(:hover):not(:focus-within) .pane-tab-close { display: none; }
-.pane-tabs.compact .pane-tab:not(.active):not(:hover):not(:focus-within) .pane-tab-main { padding-inline: 9px; }
+.pane-tab-close:hover { background: var(--surface-3); color: var(--text); opacity: 1; }
+.pane-tab.active .pane-tab-close, .pane-tab:hover .pane-tab-close, .pane-tab:focus-within .pane-tab-close { opacity: 1; }
+.pane-tab-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); } /* the pane has something new */
+.pane-tab-dot[hidden] { display: none; }
 
 /* Session details cards */
 .detail-cards { display: grid; gap: 8px; }
@@ -69,13 +68,8 @@ button.detail-card-head:hover { background: var(--surface-2); }
 .detail-context { padding: 0 12px 12px; font-size: 12.5px; }
 .detail-context .legend { font-size: 12px; }
 .topbar .icon-button.on { background: var(--surface-2); color: var(--text); }
-/* Topbar pane toggles: "on" = a tab is open in the area, "active" = that tab is on screen (pane-toggles.js) */
-.pane-toggles { display: flex; flex: none; gap: 8px; align-items: center; }
-.pane-toggles .icon-button { position: relative; flex: none; }
-.pane-toggles .pane-overflow, .pane-toggles.collapsed .pane-toggle { display: none; }
-.pane-toggles.collapsed .pane-overflow { display: inline-flex; }
-.topbar .pane-toggle.active { background: var(--surface-3); color: var(--text); }
-.topbar .pane-toggle.active::after { content: ""; position: absolute; inset-inline: 9px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--accent); }
+/* The top bar's one pane-area button: "on" = the area is on screen (pane-area-button.js) */
+.pane-area-toggle { position: relative; flex: none; }
 /* New content in a pane (a plan, a background task) during a turn: a small dot, nothing opens by itself */
 .pane-dot { position: absolute; top: 5px; inset-inline-end: 5px; width: 7px; height: 7px; border: 1.5px solid var(--bg); border-radius: 50%; background: var(--accent); }
 

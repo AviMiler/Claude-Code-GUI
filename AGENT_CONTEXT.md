@@ -30,11 +30,11 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-09 Side pane area simplified: one top bar button, browser-like wrapping tabs with "+" and hide (user decision).
 - 2026-12-09 `launch.json` and the Files-tree menu aligned with the Desktop docs.
 - 2026-12-09 Scoped worktree record cleanup; Stop-hook cost kept (negligible).
 - 2026-12-09 `restricted` guarded on every path, CLI-reported refused modes pulled back; purge deletes that folder's GUI sessions.
 - 2026-12-08 CLI 2.1.314 flags: hook rows + subagent text, scheduled `noPrompts`, `restricted`/`bare`, plugin dirs, `claude purge`.
-- 2026-12-08 Seams and size split (no behavior change).
 
 ## Next Steps (detail: spec.md; DECISIONS.md)
 - [ ] First real-machine run: adjust `lib/event-translator.js`, check `/api/models` and the health dot, vision, files, imports, split view.

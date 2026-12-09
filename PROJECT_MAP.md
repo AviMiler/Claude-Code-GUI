@@ -274,7 +274,8 @@ _Last updated: 2026-11-19 (HEAD 12aec3e) — the D1–D16 files, the local-model
 | `public/css/context.css`, `stall.css`, `verify.css`, `retry.css` | Styles of the 2026-11-16 features. |
 | `dev/fake-context.js`, `fake-ollama.js`, `fake-stall.js`, `fake-stop-hook.js`, `fake-loop.js`, `fake-tools.js` | Fake CLI / model-server helpers for the 2026-11-16 features (usage and windows, a fake Ollama, a silent turn, a simulated Stop hook, a repeated tool call, tool names and `mcp_toggle`). |
 | `test/*.test.js`, `test/README.md` | T: 512 `node:test` cases (`task-events.test.js`: task events, prompt cap, subagent model, tracker `setModel`) (`node --test test/*.test.js`; the later 2026-11-16..19 test files are listed in the rows of their features) for event-translator, history-build, jsonl-reader, transcripts, turn-results, cli-args, cli-capabilities, command-format, elicitation-normalize / -validate, model-health, model-list, session-options, text-format, worktree-paths. |
-| `public/js/panes/pane-tabs.js`, `pane-resize.js`, `pane-toggles.js` | 2026-11-16: the tabbed pane area (tab strip and keys, the resizable edge, the open / switch / close toggles). |
+| `public/js/panes/pane-tabs.js`, `pane-resize.js` | 2026-11-16: the tabbed pane area (tab strip and keys; since 2026-12-09 tabs wrap and always show title and x), the resizable edge. |
+| `public/js/panes/pane-area-button.js`, `pane-tab-bar.js`, `pane-visibility.js`, `pane-catalog.js`, `pane-storage.js` | 2026-12-09: the one top bar button that shows / hides the area; the strip with its "+" menu of unopened panes and the hide button; the saved hidden flag; the pane table (id, shortcut, menu order); localStorage helpers. |
 | `public/css/folder-browser.css` | 2026-11-16: the folder browser styles, split from `panels.css`. |
 | `lib/hooks/` | 2026-11-16: the hook editor: `hooks-store.js` (read / merge / atomic write), `hooks-validate.js` (events, matcher, scope), `hooks-routes.js` (`/api/sessions/:id/hooks`). |
 | `public/js/hooks/` | 2026-11-16: `hook-info.js` (events with Hebrew hints), `hook-form.js`, `hooks-section.js` (in the Hooks panel). |
@@ -289,7 +290,7 @@ _Last updated: 2026-11-19 (HEAD 12aec3e) — the D1–D16 files, the local-model
 | `lib/git/commit-status.js`, `commit.js`, `push.js`, `repo-lock.js`, `commit-routes.js` | 2026-11-16: commit and push from the Changes pane (status, commit, push, one operation per repo, the three routes); `lib/git/run.js` `git()` also takes `env`. |
 | `public/js/panes/commit-box.js`, `commit-parts.js` | 2026-11-16: the Changes pane footer: message, file checkboxes, Commit / Commit ו-Push / Push. |
 | `test/git-commit.test.js` | 2026-11-16: commit and push cases (207 in all). |
-| `public/js/panes/pane-drawer.js`, `pane-attention.js`, `pane-overflow.js` | 2026-11-16: the overlay drawer below the room limit; the dot for new plan / tasks content; the "חלוניות" overflow menu of the top bar. |
+| `public/js/panes/pane-drawer.js`, `pane-attention.js` | 2026-11-16: the overlay drawer below the room limit; the dot for new plan / tasks content. |
 | `public/js/split-focus.js` | 2026-11-16: the split-view focus model (focused pane, Alt+click, Ctrl+Alt+W, sidebar marks). |
 | `public/js/side/side-pane.js`, `public/css/side.css` | 2026-11-17: the `/btw` tab "שאלת צד" (replaces `public/js/side-question.js`, deleted). |
 | `public/js/split-guard.js`, `split-actions.js` | 2026-11-17: `split-guard.js` closes an open split below 1000 px with a toast; `split-actions.js` (send / stop / queue / settings for the pane's session; replaced `split-send.js`). |
