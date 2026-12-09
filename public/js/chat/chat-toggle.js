@@ -1,17 +1,17 @@
 /**
  * The welcome page's "צ'אט בלי פרויקט" switch (Claude Desktop's "no folder"): the next session answers general questions and
- * gets no project folder or worktree. The choice is remembered in this browser, like the worktree switch.
+ * gets no project folder or worktree. The choice lives only until the page is reloaded (a reload returns to the folder choice).
  */
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { CHAT_LABEL } from './chat-session.js';
 
-const WANT_KEY = 'claude-gui.chat';
+let wanted = false; // in memory on purpose: after a reload the folder choice is shown again
 const TITLE = 'שיחה כללית בלי פרויקט: Claude עונה על שאלות ומשתמש בכלים כרגיל, בתיקייה פנימית של הממשק ולא בתיקייה שלך.';
 
-/** Whether the user chose a chat without a project for the next new session (remembered in this browser). */
+/** Whether the user chose a chat without a project for the next new session (until the page is reloaded). */
 export function chatWanted() {
-  try { return localStorage.getItem(WANT_KEY) === '1'; } catch { return false; }
+  return wanted;
 }
 
 /**
@@ -21,7 +21,7 @@ export function chatWanted() {
 export function createChatToggle(onChange) {
   const input = h('input', { type: 'checkbox', checked: chatWanted() });
   input.addEventListener('change', () => {
-    try { localStorage.setItem(WANT_KEY, input.checked ? '1' : '0'); } catch { /* storage may be blocked */ }
+    wanted = input.checked;
     onChange(input.checked);
   });
   return h('label', { class: 'worktree-toggle chat-toggle', title: TITLE }, input, icon('message'), h('span', null, `${CHAT_LABEL} בלי פרויקט`));
