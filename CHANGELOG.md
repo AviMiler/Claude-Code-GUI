@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (one font)
+Headings (welcome title, modal titles, markdown h2-h5, context percent) no longer use the serif stack that fell back to David for Hebrew; everything is now the single UI sans font, like Claude desktop. Code `public/css/tokens.css`.
+
 ## 2026-12-09 (still crab)
 The sidebar and welcome-page crab now stand still. A click plays one of Clawd's 15 moves (ported frame for frame from Claude Code's binary: jump, spin, peekaboo, drop, turn, coin-hop...); it jumps once when Claude asks for approval and celebrates when a turn ends. The working-line crab is unchanged. Code `public/js/crab-moves.js` (new), `crab.js`, `css/animations.css`, `app.js`, `chrome.js`. Checked in the browser by script (plays and returns to rest), not by eye.
 
