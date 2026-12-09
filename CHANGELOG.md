@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (JSON editors)
+The settings-file editors (קובצי הגדרות) indent on Enter (keeps the indent, deeper after { or [, splits {}), show a live syntax error with line and column, and have an "עיצוב (הזחה)" button. Code `public/js/panels/json-assist.js`. Browser-checked the helper only, not the panel.
+
 ## 2026-12-09 (files tree arrow)
 A closed folder's chevron now points left in the RTL UI (it pointed right); LTR mirrored.
 
