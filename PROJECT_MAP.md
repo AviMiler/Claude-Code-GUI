@@ -335,6 +335,7 @@ _Last updated: 2026-11-19 (HEAD 12aec3e) — the D1–D16 files, the local-model
 | `public/js/risk.js` | Confirmations before significant actions (`guardedApi`, risky modes, account/cloud commands). |
 | `public/js/dom.js` | `h()` element helper and small utilities. |
 | `public/js/icons.js` | Inline SVG icons (incl. `bell`, `pin`, `columns`, `panel-right`, `archive`, `branch`). The `spark` icon was removed with the crab. |
+| `public/js/crab-moves.js` | The 15 one-shot crab moves (frame lists, 60 ms a frame) ported from Claude Code's Clawd sprite; `crab('still')` plays them on click, jump on waiting, celebrate after a turn. |
 | `public/js/crab.js` | The animated crab mascot (18 x 12 SVG): `crab(className)` builds it (a click rolls another behavior), `setCrabState(node, state)` sets its state and rolls a random behavior (`data-b` 1..3, never the same twice) with the `.swap` pop; a 5 s timer re-rolls every crab whose state loops (not done/error/stopped). Used by the sidebar brand (`app.js`, `page-status.js`), the welcome page (`chrome.js`) and the working line. |
 | `public/js/modes.js` | Permission modes and effort levels. |
 | `public/js/commands-data.js` | Built-in slash commands of 2.1.308, Hebrew text, where each runs. Since D15 `/rewind` (alias `checkpoint`, `action:rewind`). |

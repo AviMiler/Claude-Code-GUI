@@ -112,7 +112,7 @@ export function renderWelcome(container, { cwd, defaultCwd, onFolder, onSuggesti
   const chat = chatWanted();
   const recents = chat ? [] : recentFolders().filter(folder => folder !== input.value);
   container.replaceChildren(...[
-    crab(),
+    crab('still'),
     h('h1', null, `${greeting()}, במה נעבוד היום?`),
     h('p', null, chat ? 'שאלה כללית, בלי פרויקט: Claude יענה בלי לעבוד על תיקייה שלך.' : 'בחר תיקיית עבודה וכתוב משימה. Claude Code יעבוד בתיקייה הזו.'),
     chat ? null : h('div', { class: 'folder-picker' }, icon('folder'), input, browse),
