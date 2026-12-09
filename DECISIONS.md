@@ -1,5 +1,10 @@
 # Decisions
 
+## [2026-12-09] `.claude/launch.json` follows the Desktop docs, with two departures
+**Decision:** The format of the Desktop docs (comments, `program`/`args`, port 3000, `autoPort` with `PORT`, origin-only local `url`, attach entries, `${workspaceFolder}`). A `url` that is not this machine stays refused; `autoVerify` is accepted and ignored. A busy port is replaced by default; `*.localhost` is also accepted in the preview address box.
+**Alternatives considered:** Keep the strict subset (a Desktop-written file would be refused); accept external urls with a prompt.
+**Why:** The user asked for Desktop parity. The network is closed and the GUI has no site-approval prompt; refusing `autoVerify` would break a Desktop-written file. Every earlier safeguard (click, confirmation hash, PATH rules, env scrub, folder checks) is kept.
+
 ## [2026-12-09] The verify Stop hook stays installed in every session (the user's decision)
 **Decision:** Keep it; the debt item is closed as measured and negligible.
 **Alternatives considered:** Install the hook only for folders with a saved, enabled check.

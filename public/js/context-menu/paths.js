@@ -17,6 +17,9 @@ export function relativePath(base, target) {
   return from && same(head, `${from}/`) ? to.slice(from.length + 1) : null;
 }
 
+/** @param {string} path a file or folder path (Windows or POSIX) @returns {string} its last segment: 'C:\a\b.js' -> 'b.js' */
+export const baseName = path => normal(path).split('/').pop();
+
 /** A repository-relative path made full (the Changes pane's files): joined with the separator the root uses. */
 export function joinPath(root, relative) {
   if (!root) return relative;

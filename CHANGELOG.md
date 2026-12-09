@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (launch.json and Files menu as in the Desktop docs)
+`launch.json`: comments/BOM, `program`/`args`, port 3000, `autoPort` (free port + `PORT`), origin-only local `url` incl. `*.localhost`, attach entries, `${workspaceFolder}`. Files tree rows get the full file menu + "העתקת שם הקובץ". 594 tests; browser unverified.
+
 ## 2026-12-09 (scoped worktree cleanup; Stop hook kept)
 No repo-wide `git worktree prune`: only the record of the GUI worktree being handled is dropped, when its folder is gone (`forgetWorktree`). Stop-hook cost measured (60-100 ms) and kept (DECISIONS.md). 544 tests.
 
