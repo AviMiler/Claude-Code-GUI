@@ -2,6 +2,9 @@
 
 Older entries: CHANGELOG-archive.md.
 
+## 2026-12-09 (Anthropic Sans)
+UI font stack now starts with Anthropic Sans (installed locally, or the file placed at `public/fonts/AnthropicSans.woff2`; the font is proprietary so it is not committed), falling back to Segoe UI, which also covers Hebrew. Code `public/css/tokens.css`.
+
 ## 2026-12-09 (one font)
 Headings (welcome title, modal titles, markdown h2-h5, context percent) no longer use the serif stack that fell back to David for Hebrew; everything is now the single UI sans font, like Claude desktop. Code `public/css/tokens.css`.
 

@@ -1,4 +1,8 @@
 /* Design tokens: Claude desktop palette (ivory + clay), light and dark. */
+/* Anthropic Sans is proprietary and not bundled: it is used if installed on the machine, or if the user drops the file at public/fonts/AnthropicSans.woff2.
+   Hebrew glyphs (not in that font) fall back per-character to Segoe UI. */
+@font-face { font-family: "Anthropic Sans"; font-weight: 100 900; font-style: normal; font-display: swap;
+  src: local("Anthropic Sans"), url("../fonts/AnthropicSans.woff2") format("woff2"); }
 :root {
   --bg: #FAF9F5; --bg-sidebar: #F3F2EC; --surface: #FFFFFF; --surface-2: #F0EEE6; --surface-3: #E6E3D9;
   --border: rgba(31, 30, 29, .12); --border-strong: rgba(31, 30, 29, .24);
@@ -13,7 +17,7 @@
   --shadow-sm: 0 1px 2px rgba(31, 30, 29, .06);
   --shadow-md: 0 4px 18px rgba(31, 30, 29, .08), 0 1px 3px rgba(31, 30, 29, .06);
   --shadow-lg: 0 18px 60px rgba(31, 30, 29, .18), 0 2px 8px rgba(31, 30, 29, .08);
-  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-ui: "Anthropic Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-serif: var(--font-ui); /* headings use the same sans font as the rest of the UI (no serif/David for Hebrew) */
   --font-mono: "Cascadia Code", "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
   --radius-sm: 6px; --radius: 10px; --radius-lg: 16px; --radius-xl: 22px;
