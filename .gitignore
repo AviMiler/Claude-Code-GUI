@@ -8,3 +8,6 @@ node_modules/
 *.log
 
 לשליחה.zip
+
+# Packaged program (build/build-exe.js)
+dist/

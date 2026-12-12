@@ -154,6 +154,9 @@ export const api = {
   /** { enabled, active, available, reason } (lib/keep-awake/); setKeepAwake(enabled) flips the switch kept in the data folder */
   keepAwake: () => request('GET', '/api/keep-awake'),
   setKeepAwake: enabled => request('PUT', '/api/keep-awake', { enabled }),
+  /** The GUI's own config.json as text: { path, exists, content }; saving it needs a restart to take effect (lib/app-config/) */
+  appConfig: () => request('GET', '/api/app-config'),
+  saveAppConfig: content => request('PUT', '/api/app-config', { content }),
   schedule: scheduleApi(request), // local scheduled tasks (schedule/schedule-api.js)
   devServers: devServerApi(request), // the preview pane's dev servers from .claude/launch.json (preview/dev-server-api.js)
   folders: (path, hidden) => request('GET', `/api/folders?${query({ path, hidden: hidden ? '1' : '' })}`),

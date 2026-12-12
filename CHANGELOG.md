@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 (packaged ClaudeGUI.exe, config.json editable from the GUI)
+Verified by running the packaged Linux build (server, API, "run a script" mode used by the verify Stop hook) and a unit test; the Windows exe was built (PE32+ x86-64) but NOT run (no Windows here).
+- Added (packaging): `build/build-exe.js` (`node build/build-exe.js` -> `dist/ClaudeGUI/`; `--host` builds for this machine) and `build/launcher.js`. The exe is a Node single-executable (the matching node.exe + a small launcher blob); the app stays as plain files in `app/`, `config.json` sits beside the exe, `data/` is created beside it. The launcher sets `CLAUDE_GUI_CONFIG` / `CLAUDE_GUI_DATA`, starts `server.js` and opens the browser on Windows (`CLAUDE_GUI_NO_BROWSER=1` skips). Run with a `.js` path first, the exe acts like `node script.js` (the verify Stop hook uses `process.execPath`). `dist/` is git-ignored.
+- Added (config): `lib/app-config/app-config-routes.js` (`GET/PUT /api/app-config`, validates JSON, object, `port`, `env`; atomic save with backup; answers `restartRequired`), `public/js/panels/panel-app-config.js` (settings panel "הגדרות התוכנה (config.json)"), `api.js` methods, `parseConfigText` exported, `test/app-config.test.js`.
+- Changed: the earlier rule "the GUI never writes config.json" now holds only for the keep-awake switch; the user asked for config editing inside the tool, so this panel writes it (only on the user's save).
+- Known limits: saved values apply after restarting the program (no in-GUI restart); the exe has no custom icon and is unsigned (SmartScreen may warn); `claudePath` relative to `app/`; the 16-20 git tests that fail in this Linux container fail without these changes too.
+
 ## 2026-11-19 (worktree decision closed)
 Docs only. The planned move to the CLI's `--worktree` is cancelled by the user: measured on CLI 2.1.314 in a scratch repo, it bases on `origin/main` instead of the local HEAD, drops the subfolder, writes no exclude line and leaves the worktree locked. The GUI keeps `lib/git/worktree*.js` (D5). Updated `DECISIONS.md`, `ARCHITECTURE.md`, `AGENT_CONTEXT.md`.
 
