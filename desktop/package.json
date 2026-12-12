@@ -1,0 +1,45 @@
+{
+  "name": "claude-code-gui",
+  "productName": "Claude Code GUI",
+  "version": "1.0.0",
+  "description": "Desktop window for the Claude Code GUI",
+  "main": "main.js",
+  "author": "Claude Code GUI",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "scripts": {
+    "start": "node prepare.js && electron .",
+    "dist:win": "node prepare.js && electron-builder --win --x64",
+    "dist:dir": "node prepare.js && electron-builder --win --x64 --dir"
+  },
+  "build": {
+    "appId": "local.claude-code-gui",
+    "productName": "Claude Code GUI",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "config.default.json",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "artifactName": "ClaudeCodeGUI-Setup.exe"
+    }
+  }
+}

@@ -9,6 +9,7 @@ import { renderMcpPanel } from './panel-mcp.js';
 import { renderPluginsPanel } from './panel-plugins.js';
 import { renderHooksPanel, renderMemoryPanel, renderSettingsPanel } from './panel-config.js';
 import { renderStatusPanel, renderAppearancePanel } from './panel-status.js';
+import { renderAppConfigPanel } from './panel-app-config.js';
 import { renderHelpPanel } from './panel-help.js';
 import { renderNotificationsPanel } from './panel-notifications.js';
 import { renderTasksPanel } from './panel-tasks.js';
@@ -35,6 +36,7 @@ export const PANELS = [
   { id: 'hooks', group: 'extend', title: 'Hooks', icon: 'webhook', render: renderHooksPanel },
   { id: 'memory', group: 'setup', title: 'זיכרון (CLAUDE.md)', icon: 'book', render: renderMemoryPanel },
   { id: 'settings', group: 'setup', title: 'קובצי הגדרות', icon: 'settings', render: renderSettingsPanel },
+  { id: 'app-config', group: 'setup', title: 'הגדרות התוכנה (config.json)', icon: 'sliders', render: renderAppConfigPanel },
   { id: 'status', group: 'setup', title: 'סטטוס ואבחון', icon: 'activity', render: renderStatusPanel },
   { id: 'notifications', group: 'setup', title: 'התראות', icon: 'bell', render: renderNotificationsPanel },
   { id: 'appearance', group: 'setup', title: 'מראה', icon: 'sun', render: renderAppearancePanel },
