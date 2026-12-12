@@ -34,7 +34,7 @@ const els = {
   app: byId('app'), list: byId('session-list'), search: byId('session-search'), topbar: byId('topbar'), scroller: byId('thread'),
   messages: byId('messages'), welcome: byId('welcome'), cards: byId('prompt-cards'), composerArea: byId('composer-area'), version: byId('version-label'), brand: byId('brand'),
 };
-els.brand.prepend(crab());
+els.brand.prepend(crab('still'));
 const thread = createThread({ scroller: els.scroller, messages: els.messages, onOpenGit: () => panes.open('changes') });
 const searchHits = createSearchHits({ scroller: els.scroller, messages: els.messages });
 enableFileLinks(els.messages, () => state.activeId);
@@ -68,7 +68,7 @@ function refresh() {
     onCopyLink: () => session && copySessionLink(session.id), onFork: () => actions.fork(), onClear: () => actions.clear(), onExport: () => actions.exportChat(),
     onFocus: () => actions.toggleFocus(), onDelete: () => actions.remove(), onSplit: () => split.toggle(), onPin: () => session && actions.setPinned(session.id, !session.pinned),
     onArchive: () => actions.archive(), onUnarchive: () => actions.unarchive(),
-    onTogglePane: id => panes.toggle(id), paneOpen: id => panes.isOpen(id), paneActive: id => panes.isActive(id),
+    onToggleArea: () => panes.toggleArea(), areaShown: () => panes.isAreaShown(), paneActive: id => panes.isActive(id),
     viewMode: () => thread.view.mode(), onViewMode: mode => thread.view.setMode(mode),
   });
   els.topbar.dataset.sessionId = els.welcome.dataset.sessionId = String(session?.id ?? '');

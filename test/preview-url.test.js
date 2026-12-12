@@ -65,3 +65,14 @@ test('previewKind and previewSrc', async () => {
   assert.equal(previewSrc(session, 'E:\\a.html'), null);
   assert.equal(previewSrc(session, '../a.html'), null);
 });
+
+test('*.localhost addresses are local too, on another port than the GUI; lookalikes are not', async () => {
+  const { checkLocalUrl } = await load();
+  assert.deepEqual(checkLocalUrl('http://app.localhost:3000', OWN), { url: 'http://app.localhost:3000/' });
+  assert.deepEqual(checkLocalUrl('HTTPS://A.B.Localhost:8443/x', OWN), { url: 'https://a.b.localhost:8443/x' });
+  for (const input of [`http://app.localhost:${OWN}`, 'http://evil.localhost.com:3000', 'http://a..localhost:3000', 'http://.localhost:3000',
+    'http://app.localhost.:3000', 'http://notlocalhost:3000', 'http://app.localhost:3000@evil.com', 'http://x@app.localhost:3000',
+    'http://app%2Elocalhost:3000', 'http://app_x.localhost:3000', 'http://äpp.localhost:3000']) {
+    assert.ok(checkLocalUrl(input, OWN).error, input);
+  }
+});

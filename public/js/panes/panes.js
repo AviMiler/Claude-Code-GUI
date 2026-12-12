@@ -17,7 +17,7 @@ import { createPreviewPane } from '../preview/preview-pane.js';
  *   getSession:()=>object|null, send:(text:string)=>Promise<boolean>, onChange:()=>void}} options send: the normal send path
  *   of the main session; onChange: a pane opened or closed
  * @returns {{refresh:()=>void, toggle:(id:string)=>void, open:(id:string)=>void, isOpen:(id:string)=>boolean,
- *   isActive:(id:string)=>boolean, closeFocused:()=>void, side:{ask:Function, focusInput:Function}}} side: the side question tab
+ *   isActive:(id:string)=>boolean, toggleArea:()=>void, isAreaShown:()=>boolean, closeFocused:()=>void, side:{ask:Function, focusInput:Function}}} side: the side question tab
  */
 export function createPanes({ workspace, area, modelLabel, getSession, send, onChange }) {
   const host = createPaneHost({ workspace, area, onChange });
@@ -31,5 +31,5 @@ export function createPanes({ workspace, area, modelLabel, getSession, send, onC
   host.register(createPreviewPane({ rerender: refresh, openPane: id => host.open(id) }));
   const side = createSidePane({ open: id => host.open(id), isActive: host.isActive, rerender: onChange }); // onChange redraws the top bar (its dot)
   host.register(side.pane);
-  return { refresh, toggle: host.toggle, open: host.open, isOpen: host.isOpen, isActive: host.isActive, closeFocused: host.closeFocused, side };
+  return { refresh, toggle: host.toggle, open: host.open, isOpen: host.isOpen, isActive: host.isActive, toggleArea: host.toggleArea, isAreaShown: host.isAreaShown, closeFocused: host.closeFocused, side };
 }

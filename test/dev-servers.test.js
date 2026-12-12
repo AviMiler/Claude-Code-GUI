@@ -84,7 +84,7 @@ test('the GUI port is refused and a port in use gives a clear error', async () =
   const taken = net.createServer().listen(port, '127.0.0.1');
   await new Promise(resolve => taken.once('listening', resolve));
   try {
-    const session = sessionWith([server('web', port)]);
+    const session = sessionWith([{ ...server('web', port), autoPort: false }]); // by default a busy port is replaced (dev-autoport.test.js)
     const { configurations } = await list(session);
     await assert.rejects(start(session, { name: 'web', hash: configurations[0].hash }), { status: 409, message: /תפוס/ });
   } finally { taken.close(); }
@@ -109,4 +109,19 @@ test('a Windows shim name (no .exe) runs through cmd.exe and is killed with its 
   assert.ok(await until(async () => (await stateOf(session, 'shim'))?.ready), 'node started through cmd.exe');
   await call('POST', '/stop', session, { name: 'shim' });
   assert.ok(await until(async () => !(await portAnswers(port))), 'the node child of cmd.exe died too');
+});
+
+test('an attach entry (url only) is listed with its url and nothing can be started from it', async () => {
+  const session = sessionWith([{ name: 'docs', url: 'http://docs.localhost:6006' }]);
+  const { configurations, error } = await list(session);
+  assert.equal(error, null);
+  assert.deepEqual([configurations[0].attach, configurations[0].url, configurations[0].program], [true, 'http://docs.localhost:6006/', undefined]);
+  await assert.rejects(start(session, { name: 'docs', hash: configurations[0].hash }), { status: 400 });
+  assert.equal(await stateOf(session, 'docs'), undefined, 'no record, no process');
+});
+
+test('the list tells the dialog whether a busy port may be replaced', async () => {
+  const session = sessionWith([{ ...server('a', 4801), autoPort: false }, server('b', 4802)]);
+  const { configurations } = await list(session);
+  assert.deepEqual(configurations.map(c => [c.name, c.autoPort, c.attach]), [['a', false, false], ['b', true, false]]);
 });

@@ -1,5 +1,45 @@
 # Decisions
 
+## [2026-12-09] Side pane area: one top bar button, the tab strip manages the panes (the user's decision)
+**Decision:** The 8 per-pane top bar icons (and their overflow menu) are replaced by one "חלונית צד" button that shows / hides the whole area and keeps its tabs. The tab strip is the only place to manage panes: tabs always show title and a visible x, a "+" menu opens the other panes, a hide button at the strip edge. Shortcuts keep their behaviour.
+**Alternatives considered:** Keep the per-pane icons but make each one only open / switch, closing only by the tab's x.
+**Why:** The user found it unclear what is open and how to open / close: two places did the same thing, one icon did three things by state, background tabs shrank to icons and hid their x. Departure from Desktop's per-pane top bar toggles, said out loud.
+
+## [2026-12-09] `.claude/launch.json` follows the Desktop docs, with two departures
+**Decision:** The format of the Desktop docs (comments, `program`/`args`, port 3000, `autoPort` with `PORT`, origin-only local `url`, attach entries, `${workspaceFolder}`). A `url` that is not this machine stays refused; `autoVerify` is accepted and ignored. A busy port is replaced by default; `*.localhost` is also accepted in the preview address box.
+**Alternatives considered:** Keep the strict subset (a Desktop-written file would be refused); accept external urls with a prompt.
+**Why:** The user asked for Desktop parity. The network is closed and the GUI has no site-approval prompt; refusing `autoVerify` would break a Desktop-written file. Every earlier safeguard (click, confirmation hash, PATH rules, env scrub, folder checks) is kept.
+
+## [2026-12-09] The verify Stop hook stays installed in every session (the user's decision)
+**Decision:** Keep it; the debt item is closed as measured and negligible.
+**Alternatives considered:** Install the hook only for folders with a saved, enabled check.
+**Why:** A turn that edited nothing already skips the check (`editedThisTurn`); what is left is one node spawn plus a local HTTP call, about 60-100 ms per turn. The alternative contradicts spec.md (a new check would need a CLI restart).
+
+## [2026-12-08] No `--autocompact` from the local window and no `--debug-file` toggle (the user's decision)
+**Decision:** Neither is built; `/autocompact` stays a command sent to the CLI.
+**Alternatives considered:** Pass `--autocompact` from the model server's window; a per-session debug log viewable in the status panel.
+**Why:** The user said they are not needed after the explanation (2026-12-08).
+
+## [2026-12-08] Hook runs are GUI extras (`pushExtra`, persisted in `sessions.json`), not rebuilt from the CLI file (a flagged departure)
+**Decision:** With `--include-hook-events` each `system/hook_response` becomes a `hook` item (name, event, outcome, exit code, output cut at 2000 characters, duration timed by the server from `hook_started`, so approximate), added with `pushExtra`. Silent successful Stop hooks are hidden; the GUI's own verify hook (exit 2 on purpose) is hidden by the same rule as the "Stop hook error" notice (`isHiddenHook`). Hook rows do not split tool groups and are hidden in focus view.
+**Alternatives considered:** Not showing hooks; showing them live only; rebuilding them from the CLI file.
+**Why:** The CLI transcript holds no hook lifecycle events (only `attachment` / `hook_success`), so a rebuild is impossible and a second copy of history is a departure from "the CLI is the source of truth" (said here on purpose); extras survive a reload, which is what the user wants to see. The event carries no command, so the GUI's own hook cannot be told from a user's Stop hook. Verified only with a Haiku run on 2.1.314; no automated test of the rows.
+
+## [2026-12-08] A scheduled run that must never wait: `--permission-prompts none`, else mode `dontAsk` replaces the chosen mode (the user approved the fallback)
+**Decision:** Task field `noPrompts` (default off). If the CLI lists `--permission-prompts`: mode kept, `--permission-prompts none` replaces `--permission-prompt-tool stdio`. Else if the modes include `dontAsk`: the run uses `dontAsk` instead of the task's mode. Else the run asks as usual and the form disables the option with a note. Always a denial, never an approval.
+**Alternatives considered:** Auto-answering a prompt with allow or deny (rejected: GOTCHAS "never auto-answer a prompt"); relying on `scheduleApprovalMinutes` alone (the run still hangs 30 minutes); refusing the option on a CLI without `--permission-prompts`.
+**Why:** The target 2.1.246 does not list `--permission-prompts` (nor `--restricted`) but its `--permission-mode` choices include `dontAsk`, which denies whatever no rule allows. Cost: the replacement hides the chosen mode (the form says so). Verified on 2.1.314 for both paths (Haiku, Bash write denied, process exits); on 2.1.246 the `dontAsk` path is unverified.
+
+## [2026-12-08] `claude purge` from the UI confirms only in the browser; the server restricts the folder and the flags
+**Decision:** `lib/cli-commands.js` whitelists `purge` with only `--dry-run` / `--yes` (not together); `lib/cli-purge.js` requires exactly one existing folder the GUI knows (`knownFolder`). The confirmation lives in `public/js/risk.js` (`purgeReasons`: cannot be undone, names the GUI sessions of that folder that lose history, flags running ones), like every `/api/cli` call.
+**Alternatives considered:** A server-side confirmation token; `--all` (refused); no folder restriction.
+**Why:** Every `/api/cli` action confirms in the browser (the accepted no-auth model), so a second mechanism would be odd. Accepted and flagged: "known folder" includes any folder the picker listed, so a home or drive root becomes purgeable (weak gate). After a purge those sessions lose history, resume fails and nothing refreshes the session list. **Update 2026-12-09 (user's choice):** after a successful `--yes` purge the server deletes the GUI sessions whose own folder is exactly the purged one (`lib/purge-sessions.js`, normal delete; subfolders, worktree sessions and chats kept) and the panel reports the count. A delete that fails is only logged.
+
+## [2026-12-06] Subagent rows show model, prompt, depth and a context bar; the window comes from `contextWindowFor`, and no bar is drawn without a window (a flagged departure from the 200K fallback)
+**Decision:** (1) `local_agent` tasks get the extra detail in both views, the `/tasks` panel and the Background tasks pane, through one renderer (`public/js/tasks/subagent-detail.js`). (2) The model is read from the subagent's own assistant events (`message.model`, linked by `parent_tool_use_id` = the task's `toolUseId`), because the `task_*` events carry none. (3) The window is `contextWindowFor` (the order of the 2026-11-16 entry), looked up once per task on the server and stamped on the task; the percentage uses `buildInfo`, the same formula as the ring. (4) When that gives no window (Anthropic models), no bar and no percentage are drawn: only "N טוקנים בקונטקסט" and the model badge. (5) The prompt is cut to 2000 characters on the server and to 1000 in the UI.
+**Alternatives considered:** The CLI's own `result.modelUsage[model].contextWindow` as the window (the CLI's truth, but it arrives only when the run ends; deferred, it would fill the Anthropic case); the 200K "cli-default" fallback with "≈" as the ring does (rejected); only the panel (the pane shows the same tasks, so one of them would drift); a `?model=` parameter on the window route (the route takes the model only from server data); sending the full prompt (every progress event rebroadcasts the whole list of up to 50 tasks).
+**Why:** The model, prompt and depth are the CLI's own data, so this is no departure from "the CLI is the source of truth"; the window is the same derived-data departure as 2026-11-16. The probe on the real CLI showed `usage.total_tokens` is the subagent's current context size and a real window of 1,000,000 against a fallback of 200K: the ring's labelled fallback would show about 5x too high a percentage, so for subagents an unknown window is shown as unknown (**departure from spec.md's 200K rule, said here on purpose**; the ring keeps its fallback). Known: a model seen before `task_started` is dropped until the next assistant event; the window is looked up once per task. UNVERIFIED: background subagents, non-Haiku models, a custom base URL's model names, depth above 1, the browser rendering. 469 tests pass against the fake CLI and unit tests.
+
 ## [2026-11-19] The GUI keeps creating worktrees itself with git; the move to the CLI's `--worktree` (2026-10-29) is cancelled (the user's decision)
 **Decision:** Worktree creation stays in `lib/git/worktree*.js` (D5). The 2026-10-29 intention to use `--worktree` is withdrawn.
 **Alternatives considered:** Move to `--worktree` (CLI 2.1.314, tested in a scratch repo): it works in `-p` mode, the init event's `cwd` is the worktree, the branch is `worktree-<name>`, and an existing name is reused.

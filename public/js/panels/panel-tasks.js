@@ -4,6 +4,7 @@ import { section, row, list, empty, badge, button } from './kit.js';
 import { TASKS_EVENT } from '../events.js';
 import { STATUS, TYPE_LABELS, duration } from '../tasks/task-format.js';
 import { readTaskOutput, stopTask } from '../tasks/task-actions.js';
+import { isSubagent, subagentDetail } from '../tasks/subagent-detail.js';
 
 /**
  * @param {HTMLElement} body
@@ -28,7 +29,7 @@ export function renderTasksPanel(body, context) {
   function taskRow(task) {
     const [label, tone] = STATUS[task.status] || [task.status, ''];
     const facts = [`התחיל ${timeAgo(task.startedAt)}`, duration(task),
-      task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null,
+      !isSubagent(task) && task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null, // a subagent's tokens are shown by its context line
       task.usage?.toolUses ? `${task.usage.toolUses} קריאות כלים` : null,
       task.lastTool && task.status === 'running' ? `כלי אחרון: ${task.lastTool}` : null].filter(Boolean).join(' · ');
     const toggleOutput = () => {
@@ -40,7 +41,8 @@ export function renderTasksPanel(body, context) {
     return row({
       title: h('span', { dir: 'auto' }, task.description || task.agent || task.id),
       badges: [badge(label, tone), TYPE_LABELS[task.type] ? badge(TYPE_LABELS[task.type]) : null, task.agent ? badge(task.agent) : null].filter(Boolean),
-      sub: h('span', null, facts, task.summary ? h('div', { dir: 'auto' }, task.summary) : null),
+      sub: h('span', null, facts, task.summary ? h('div', { dir: 'auto' }, task.summary) : null,
+        isSubagent(task) ? subagentDetail(task) : null),
       actions: [
         button(open.has(task.id) ? 'הסתרת פלט' : 'פלט', toggleOutput, { iconName: 'terminal' }),
         open.has(task.id) ? button('רענון', () => loadOutput(task), { iconName: 'refresh', title: 'קריאה מחדש של סוף הפלט' }) : null,

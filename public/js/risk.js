@@ -4,6 +4,8 @@
  */
 import { api } from './api.js';
 import { ask } from './ui.js';
+import { state } from './state.js';
+import { sessionsOfFolder } from './purge-sessions.js';
 
 /** Slash commands that act on the Anthropic account or start work outside this computer (from the 2.1.246 catalog). */
 const OUTWARD_COMMANDS = {
@@ -76,7 +78,20 @@ function cliReasons(args) {
   if (group === 'plugin' && action === 'marketplace' && (sub === 'add' || sub === 'update')) {
     reasons.push('מוסיף/מעדכן מקור פלאגינים מהרשת או מתיקייה – הקוד שבו יוכל להיות מותקן.');
   }
+  if (group === 'purge' && !args.includes('--dry-run')) reasons.push(...purgeReasons(args[args.length - 1]));
   return reasons;
+}
+
+/**
+ * `claude purge <folder>`: what it deletes, that it cannot be undone, and which GUI sessions it removes from the list: the ones the
+ * server deletes after a successful purge (the same rule, purge-sessions.js; sessions in a worktree and chats are not among them).
+ */
+function purgeReasons(folder) {
+  const own = sessionsOfFolder(state.sessions.values(), folder);
+  const running = own.filter(session => session.status !== 'idle');
+  return [`ימחקו מהמחשב הזה, לצמיתות ובלי אפשרות ביטול, כל השיחות (transcripts), המשימות והיסטוריית הקבצים של הפרויקט ${folder}. הקבצים של הפרויקט עצמו לא ייגעו.`,
+    own.length ? `${own.length} סשנים של ה-GUI בתיקייה הזו (${own.map(session => session.name).slice(0, 5).join(', ')}) יימחקו גם הם מהרשימה, כי אי אפשר להמשיך אותם בלי השיחה (resume).` : null,
+    running.length ? `${running.length} מהם פעילים עכשיו: אחרי שהמחיקה תצליח הם יופסקו ויימחקו.` : null].filter(Boolean);
 }
 
 /** Same interface as `api`, with confirmations on the significant calls. Used by every panel. */

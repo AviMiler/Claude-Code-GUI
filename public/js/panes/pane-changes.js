@@ -7,13 +7,14 @@ import { parseDiff } from './diff-parse.js';
 import { renderDiffFile, renderUnplacedComments } from './diff-view.js';
 import { changesToolbar, changesNotes, changesFooter, layoutToggle } from './changes-chrome.js';
 import { createDiffLayout } from './diff-layout.js';
-import { commentsOf, addComment, removeComment, clearComments, composeMessage } from './diff-comments.js';
+import { commentsOf, addComment, removeComment, clearComments } from './diff-comments.js';
 import { createSessionFetch } from './session-fetch.js';
 import { notRepoText } from './pane-details.js';
 import { joinPath } from '../context-menu/paths.js';
 import { branchToggle, editActions, loadDiff, emptyText, commitBoxFor } from './branch-mode.js';
 import { createCommitBox } from './commit-box.js';
 import { createMergeBox } from './merge-box.js';
+import { createChangesComments } from './changes-comments.js';
 
 /**
  * @param {{send:(text:string)=>Promise<boolean>, rerender:()=>void}} deps send: the normal send path (queues while
@@ -31,10 +32,9 @@ export function createChangesPane({ send, rerender }) {
   let session = null;
   let shown = { id: null, key: null }; // what is drawn: a refetch with the same content draws nothing
   let data = null;
-  let box = null; // the open comment box: { sessionId, anchor, draft, focus }
-  let sendingFor = null; // the session whose comments are on their way (one send at a time)
   let frame = { toolbar: null, unplaced: null, footer: null };
   const layout = createDiffLayout(() => { if (body && data && !data.error && data.isRepo) drawAll(); }); // unified / side by side
+  const composer = createChangesComments({ send, redrawFile, redrawFrame, drawAll, isShowing: id => session.id === id }); // the open comment box, sending (changes-comments.js)
 
   const commentsHere = () => commentsOf(session.id);
   const keepFocus = () => body.focus({ preventScroll: true }); // Ctrl+Enter reaches the pane only while it has focus
@@ -42,15 +42,14 @@ export function createChangesPane({ send, rerender }) {
 
   function fileNode(file) {
     const key = `${session.id}|${file.path}`;
-    const myBox = box && box.sessionId === session.id && box.anchor.path === file.path ? box : null;
     return renderDiffFile(file, {
-      comments: commentsHere().filter(comment => comment.path === file.path), box: myBox, collapsed: collapsed.has(key), split: layout.isSplit(),
+      comments: commentsHere().filter(comment => comment.path === file.path), box: composer.boxFor(session.id, file.path), collapsed: collapsed.has(key), split: layout.isSplit(),
       fullPath: joinPath(data.root, file.path), // the diff's paths are from the repository's top (the file menu needs them whole)
       onToggle: () => { if (!collapsed.delete(key)) collapsed.add(key); redrawFile(file.path); keepFocus(); },
-      onComment: anchor => openBox(anchor),
-      onInput: text => { if (box) box.draft = text; },
-      onAdd: comment => { addComment(session.id, comment); box = null; redrawFile(file.path); keepFocus(); },
-      onCancel: () => { box = null; redrawFile(file.path); keepFocus(); },
+      onComment: anchor => composer.open(session.id, anchor),
+      onInput: text => composer.setDraft(text),
+      onAdd: comment => { addComment(session.id, comment); composer.close(); redrawFile(file.path); keepFocus(); },
+      onCancel: () => { composer.close(); redrawFile(file.path); keepFocus(); },
       onRemove: id => { removeComment(session.id, id); redrawFile(file.path); keepFocus(); },
       ...editActions(data, session.id, file, rerender),
     });
@@ -67,14 +66,6 @@ export function createChangesPane({ send, rerender }) {
     redrawFrame();
   }
 
-  function openBox(anchor) {
-    const previous = box?.anchor.path;
-    box = { sessionId: session.id, anchor, draft: '', focus: true };
-    if (previous && previous !== anchor.path) redrawFile(previous);
-    redrawFile(anchor.path);
-    box.focus = false; // focus once; later redraws keep focus only where it already is
-  }
-
   function redrawFrame() {
     const paths = new Set(data.files.map(file => file.path));
     const next = {
@@ -86,7 +77,7 @@ export function createChangesPane({ send, rerender }) {
         keepFocus();
       }) || h('div', { hidden: true }),
       footer: changesFooter(commentsHere().length, {
-        onClear: () => { clearComments(session.id); drawAll(); keepFocus(); }, onSend: submit, sending: sendingFor === session.id }),
+        onClear: () => { clearComments(session.id); drawAll(); keepFocus(); }, onSend: submit, sending: composer.isSending(session.id) }),
     };
     for (const part of Object.keys(next)) { frame[part]?.replaceWith(next[part]); }
     frame = next;
@@ -106,24 +97,8 @@ export function createChangesPane({ send, rerender }) {
     return redrawFrame();
   }
 
-  async function submit() {
-    if (sendingFor) return; // a held key or a double click sends once
-    const sessionId = session.id; // the user may switch sessions while the message is on its way
-    if (box?.sessionId === sessionId && box.draft.trim()) {
-      const path = box.anchor.path;
-      addComment(sessionId, { ...box.anchor, text: box.draft.trim() });
-      box = null;
-      redrawFile(path); // the box (and its textarea) leaves the screen now, not after the send
-    }
-    const comments = commentsOf(sessionId);
-    if (!comments.length) return;
-    sendingFor = sessionId;
-    redrawFrame();
-    const sent = await send(composeMessage(comments));
-    sendingFor = null;
-    if (sent) clearComments(sessionId);
-    if (session.id === sessionId) drawAll();
-  }
+  /** Ctrl+Enter or the footer button; the session is the one shown now (the user may switch while it is sent). */
+  function submit() { return composer.submit(session.id); }
 
   return {
     id: 'changes', title: 'שינויים', icon: 'diff',
@@ -144,9 +119,9 @@ export function createChangesPane({ send, rerender }) {
       shown = { id: current.id, key };
       const typing = body.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA';
       const hadFocus = body.contains(document.activeElement);
-      if (box) box.focus = typing; // the changed diff is drawn again; a half-typed comment keeps its text and focus
+      composer.setFocus(typing); // the changed diff is drawn again; a half-typed comment keeps its text and focus
       drawAll();
-      if (box) box.focus = false;
+      composer.setFocus(false);
       if (hadFocus && !typing) keepFocus();
     },
   };

@@ -95,6 +95,6 @@ export function recentFolders() {
 }
 
 export function rememberFolder(folder) {
-  const list = [folder, ...recentFolders().filter(item => item !== folder)].slice(0, 8);
+  const list = [folder, ...recentFolders().filter(item => item !== folder)].slice(0, 5);
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* storage may be blocked */ }
 }

@@ -25,7 +25,15 @@
 .brand .icon.crab { width: 30px; height: 20px; }
 .working .icon.crab { width: 30px; height: 20px; margin-inline: 4px; animation: k-enter .6s cubic-bezier(.2, .9, .3, 1.2); }
 .welcome .icon.crab { width: 96px; height: 64px; margin-bottom: 6px; cursor: pointer; }
-.welcome .crab[data-state]:hover .c-all { animation: k-hop .55s ease-out 1; }
+.welcome .crab.still { cursor: pointer; }
+
+/* a still crab (brand, welcome page) stands motionless like Clawd in Claude Code; crab.js plays a one-shot move (crab-moves.js)
+   by setting inline transforms frame by frame, and the .seq class lets it slide in from the side / drop from above */
+.crab.still .c-all, .crab.still .c-eyes { animation: none; }
+.crab.seq { clip-path: inset(-35% -25% -8% -25%); }
+.crab .c-poof { fill: var(--muted); }
+.crab .c-poof rect { opacity: 0; }
+.crab .c-poof[data-k="dot"] .pd, .crab .c-poof[data-k="wave"] .pw { opacity: .8; }
 
 /* the working line's text takes the state's color and slides in on every change; the crab itself stays orange */
 .working { transition: color .3s ease; }

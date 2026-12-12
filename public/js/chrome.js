@@ -11,8 +11,7 @@ import { viewModeEntries } from './transcript/view-mode.js';
 import { toggleShortcutsDialog } from './shortcuts/shortcuts-dialog.js';
 import { createWorktreeToggle } from './worktree/worktree-toggle.js';
 import { projectFolder } from './worktree/project-folder.js';
-import { paneButtons } from './panes/pane-toggles.js';
-import { fitPaneToggles } from './panes/pane-overflow.js';
+import { areaButton } from './panes/pane-area-button.js';
 import { isChat, CHAT_LABEL } from './chat/chat-session.js';
 import { createChatToggle, chatWanted } from './chat/chat-toggle.js';
 
@@ -37,8 +36,8 @@ function greeting() {
  * @param {HTMLElement} bar
  * @param {object|null} session
  * @param {{onToggleSidebar, onRename, onOpenPanel, onCopyLink, onFork, onClear, onExport, onFocus, onDelete, onPin, onSplit,
- *   onTogglePane:(id:string)=>void, paneOpen:(id:string)=>boolean, paneActive:(id:string)=>boolean, viewMode:()=>string, onViewMode,
- *   onArchive, onUnarchive, onNewSession}} handlers paneOpen / paneActive: a pane's tab is open / on screen (panes/pane-toggles.js; the panes are not in "עוד");
+ *   onToggleArea:()=>void, areaShown:()=>boolean, paneActive:(id:string)=>boolean, viewMode:()=>string, onViewMode,
+ *   onArchive, onUnarchive, onNewSession}} handlers areaShown / paneActive: the pane area / a pane is on screen (panes/pane-area-button.js; the panes are not in "עוד");
  *   viewMode: the transcript's current mode
  */
 export function renderTopbar(bar, session, handlers) {
@@ -89,9 +88,8 @@ export function renderTopbar(bar, session, handlers) {
     h('button', { type: 'button', class: 'icon-button', title: 'פיצול תצוגה: סשן נוסף לצד זה (Ctrl+Shift+\\)', onClick: handlers.onSplit }, icon('columns')),
     h('button', { type: 'button', class: 'icon-button', title: 'הקשר ושימוש (/context)', onClick: () => handlers.onOpenPanel('usage') }, icon('gauge')),
     h('button', { type: 'button', class: 'icon-button', title: 'הגדרות (Ctrl+,)', onClick: () => handlers.onOpenPanel('model') }, icon('settings')),
-    paneButtons(handlers, session),
+    areaButton(handlers, session),
     more].filter(Boolean));
-  fitPaneToggles(bar); // no room: the pane buttons collapse into one "חלוניות" menu
 }
 
 /**
@@ -114,7 +112,7 @@ export function renderWelcome(container, { cwd, defaultCwd, onFolder, onSuggesti
   const chat = chatWanted();
   const recents = chat ? [] : recentFolders().filter(folder => folder !== input.value);
   container.replaceChildren(...[
-    crab(),
+    crab('still'),
     h('h1', null, `${greeting()}, במה נעבוד היום?`),
     h('p', null, chat ? 'שאלה כללית, בלי פרויקט: Claude יענה בלי לעבוד על תיקייה שלך.' : 'בחר תיקיית עבודה וכתוב משימה. Claude Code יעבוד בתיקייה הזו.'),
     chat ? null : h('div', { class: 'folder-picker' }, icon('folder'), input, browse),

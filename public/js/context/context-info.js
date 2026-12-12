@@ -59,10 +59,19 @@ export function contextInfo(session, onChange) {
   if (!window && usage?.maxTokens > 0) { window = usage.maxTokens; source = 'cli'; }
   if (!window) { window = CLI_DEFAULT_WINDOW; source = 'cli-default'; windowEstimate = true; }
   return {
-    tokens, window, percent: Math.round((tokens / window) * 100), source, tokenSource: usage ? 'live' : 'items',
-    isEstimate: !usage || windowEstimate, windowKnown: server !== undefined, warnPercent: server?.warnPercent || DEFAULT_WARN_PERCENT, usage,
+    ...buildInfo(tokens, window, source, !usage || windowEstimate, server?.warnPercent || DEFAULT_WARN_PERCENT),
+    tokenSource: usage ? 'live' : 'items', windowKnown: server !== undefined, usage,
   };
 }
+
+/**
+ * The percentage formula, shared by the session's context (contextInfo) and a subagent's (tasks/subagent-detail.js).
+ * @param {number} tokens @param {number} window @param {string|null} source key of SOURCE_LABELS
+ * @param {boolean} isEstimate @param {number} warnPercent
+ * @returns {{tokens:number, window:number, percent:number, source:string|null, isEstimate:boolean, warnPercent:number}}
+ */
+export const buildInfo = (tokens, window, source, isEstimate, warnPercent) => (
+  { tokens, window, percent: Math.round((tokens / window) * 100), source, isEstimate, warnPercent });
 
 /** 'ok' | 'warn' | 'over': the colour of the ring and the rail value. */
 export const contextLevel = info => (info.percent > 100 ? 'over' : info.percent >= info.warnPercent ? 'warn' : 'ok');

@@ -91,7 +91,7 @@ as GUI-only on purpose. Claims about what the CLI offers are marked UNVERIFIED w
   `history-build.withSubagents` puts their items (`parent` = that id, nested ones too) right after the tool item, as
   they arrive live. `conversationStamp` includes those files, so a background subagent's progress is read too.
 - Images in a CLI line are stored under an id from their bytes (`images.saveImages(..., { stable: true })`), so a
-  build does not add files. The startup sweep (`session-service.js` `sweepAttachments`) runs from `server.js` after
+  build does not add files. The startup sweep (`session-delete.js` `sweepAttachments`, re-exported by `session-service.js`) runs from `server.js` after
   `cliSync.start` built every session, so those images count as used.
 - A fork not answered yet shows the source conversation but does not take its name (`namePatch` is skipped while
   `forkPending`).
@@ -185,12 +185,13 @@ Since 2026-11-16 also: the model-server gate (one turn at a time), the stall clo
 - A warm spare adopted by a session is its own process with its own baseline. Nothing is summed or stored for the session.
 
 ## Background tasks
-- `task_started` / `task_progress` / `task_notification` system events are normalized by `readTaskEvent` (event-translator);
+- `task_started` / `task_progress` / `task_notification` system events are normalized by `readTaskEvent` (`lib/task-events.js`, re-exported by event-translator; `task_started` also carries `spawnDepth` and the prompt cut to 2000 characters, since the whole list is rebroadcast on every progress event);
   `runtime-events.js` (`handleMessage`, part of `session-runtime`) passes them to the `onTask` hook and keeps `runtime.runningTasks`; `lib/task-tracker.js` holds the tasks
   per session in memory (never persisted, 50 per session); `session-events` broadcasts SSE `tasks` and `session-common` puts them in the session meta
 - When the CLI process ends for any reason, its running tasks become `killed`. Idle shutdown is skipped while a task runs
 - The panel (`panel-tasks.js`) and, since D12, the Background tasks pane (`tasks/tasks-pane.js`) stop a task and read its output with the no-token control requests `stop_task` / `get_task_output`
   (`/control` whitelist), through the shared `tasks/task-actions.js`; a CLI without them gives a neutral "not available" note
+- Subagent model and window: the task events carry neither, so `runtime-events.js` also reads the subagent's assistant events (`readSubagentModel`: `parent_tool_use_id` = the task's `toolUseId`) and calls the `onTaskModel` hook, which runs `lib/task-model.js` `noteTaskModel`: `task-tracker.setModel` (once per task and model), a broadcast, one cached `contextWindowFor` lookup, `setWindow`, a second broadcast. The model never comes from a request. A subagent's `usage.total_tokens` is its current context size, not a sum. `public/js/tasks/subagent-detail.js` draws it for both the panel and the pane, through `buildInfo` of `context-info.js`; with no window (Anthropic) it draws no bar (DECISIONS.md 2026-12-06)
 
 ## Prompt templates
 - A template is a CLI custom command: `lib/templates/template-store.js` lists, saves and removes `<configHome>/commands/<name>.md` (user scope, files only,
@@ -217,7 +218,7 @@ Since 2026-11-16 also: the model-server gate (one turn at a time), the stall clo
 - Layout: `.main` = topbar + `.workspace` (`#workspace`), a row of `.chat` (thread + composer, ids unchanged) and `#pane-area`. `.app` still has the sidebar column and the optional split column, so the order in RTL is
   sidebar, chat, pane area, then the split pane. `public/js/panes/panes.js` is the only module `app.js` talks to; `pane-host.js` owns the area (registry, open set, width, room rule, `closeFocused()`, which Ctrl+\ calls);
   each pane is `{ id, title, icon, render(body, session) }` registered in `panes.js` (the details rail, Changes, Terminal, Files, Plan and Background tasks). The host has `open(id)` (never closes) and `toggle(id)`, and calls `onChange` after any open or close so the topbar toggles stay in step. The area belongs to the main session only
-- Since 2026-11-16 the area is ONE tabbed area (`pane-tabs.js`: a tab per open pane, one shown, the others hidden not destroyed; the active tab in `claude-gui.panes-active`; `closeFocused()` now closes the active tab; resize in `pane-resize.js`, toggles in `pane-toggles.js`, the "חלוניות" overflow menu in `pane-overflow.js`, attention dots in `pane-attention.js`). Panes registered since: Preview ("תצוגה מקדימה") and the side-question tab ("שאלת צד").
+- Since 2026-11-16 the area is ONE tabbed area (`pane-tabs.js`: a tab per open pane, one shown, the others hidden not destroyed; the active tab in `claude-gui.panes-active`; `closeFocused()` now closes the active tab; resize in `pane-resize.js`, attention dots in `pane-attention.js`). Since 2026-12-09 (user decision): one top bar button for the whole area (`pane-area-button.js`), hidden flag `claude-gui.panes-hidden` (`pane-visibility.js`); the tab strip with its "+" menu and hide button (`pane-tab-bar.js`) is the only place to manage panes, tabs wrap instead of shrinking; the pane table in `pane-catalog.js`; the per-pane toggles and `pane-overflow.js` are gone. Panes registered since: Preview ("תצוגה מקדימה") and the side-question tab ("שאלת צד").
 - Room rule (changed 2026-11-16): docked only when `#workspace` is at least 560 px of chat plus the column wide (a `ResizeObserver` re-checks); below that the area is an overlay drawer (`pane-drawer.js`) whose open state is never saved (`claude-gui.panes-open`, `claude-gui.panes-width` as before). The old "hidden with a toast" text is gone.
   The split view needs no special case: it narrows the main region, so the rule hides the area
 - The rail (`pane-details.js`) reads only what the browser has (`session`, `state.context`, `session.tasks`) plus the git summary: `GET /api/sessions/:id/git-summary` (`lib/git/changes.js` `gitSummary`: `git status --branch`
@@ -250,10 +251,10 @@ Since 2026-11-16 also: the model-server gate (one turn at a time), the stall clo
   `session.worktree = { path, branch, root, source }`. Any failure throws before a session exists. `createSession` (import, fork) is synchronous and takes `worktree` only from the server itself (a fork copies the source's)
 - Delete: `confirmWorktreeRemoval` (`worktree/worktree-delete.js`) asks the second question, `DELETE /api/sessions/:id?worktree=remove` -> `deleteSession(id, { removeWorktree })` deletes the session first, then removes the stored path (checks below). Archiving (D6) reuses the same `removeWorktree` without a question, and unarchiving puts the folder back with `restoreWorktree` (see Archived sessions)
 - Where the session's project shows: `public/js/worktree/project-folder.js` (`source`, else `cwd`) is what grouping, search, the folder line, the topbar chip and the rail use, so a worktree session stays in its project's group. The worktree's own path and branch are shown in the branch chip and the rail's "worktree" row
-- Session modules (split in D5 to stay under the size budget): `session-service.js` (create/start/update/delete/fork/warm), `session-common.js` (`toMeta`, `pushItem`, `setStatus`, `requireSession/Mode/Folder`, and since D6 `requireRunnable`), `session-messages.js` (send, queue, stop; keeps `lastConfig`), `session-events.js` (the `runtime.init` callbacks: items, status, tasks, exits), and since D6 `session-archive.js`
+- Session modules (split in D5 to stay under the size budget): `session-service.js` (update/warm/clear/permissions; create, start and fork are `session-create.js`, delete and the attachment sweep are `session-delete.js`), `session-common.js` (`toMeta`, `pushItem`, `setStatus`, `requireSession/Mode/Folder`, and since D6 `requireRunnable`), `session-messages.js` (send, queue, stop; keeps `lastConfig`), `session-events.js` (the `runtime.init` callbacks: items, status, tasks, exits), and since D6 `session-archive.js`
 
 ## Mid-turn corrections
-- `session-runtime.js` (147 lines since D9, 144 since D13) keeps the process per session; its parts live in `runtime-events.js` (`createRuntimeEvents`: each CLI event, the turn's end, the exit), `runtime-permissions.js` (`can_use_tool` prompts and answers, and since D13 the `elicitation` prompts through a shared `waitFor`; `answerPermission` branches on `prompt.kind`; `cancelAll(runtime)` is what an interrupt calls), `runtime-spare.js` (`createSpare`, the warmed spare) and `runtime-corrections.js`. The factories receive what they need (hooks, the runtimes map, `scheduleIdle`) so there is no circular require.
+- `session-runtime.js` (116 lines after the 2026-12-08 split) keeps the process per session; `runtime-control.js` (`createControl`) holds interrupt, control requests and `applySettings`; its parts live in `runtime-events.js` (`createRuntimeEvents`: each CLI event, the turn's end, the exit), `runtime-permissions.js` (`can_use_tool` prompts and answers, and since D13 the `elicitation` prompts through a shared `waitFor`; `answerPermission` branches on `prompt.kind`; `cancelAll(runtime)` is what an interrupt calls), `runtime-spare.js` (`createSpare`, the warmed spare) and `runtime-corrections.js`. The factories receive what they need (hooks, the runtimes map, `scheduleIdle`) so there is no circular require.
 - Send: `session-messages.sendMessage(..., { delivery: 'correct' })` on a running session asks `runtime.correct`, which succeeds only when `canCorrect` (turn active, the CLI started with `--replay-user-messages`, process live and not closing). It writes `{type:'user', message, uuid}` (no `priority`; the CLI's default is already "next") and tracks the uuid; the session gets a user item with `correction: true` and `correctionId`. If the runtime cannot take it, the message is queued or starts a turn as before.
 - Consumption: a replay event (`isReplay`, same uuid) removes the uuid from the waiting set (`noteEvent`). `event-translator.js` still drops replays for the thread.
 - Turn end: at a successful `result` with uuids still waiting `holdTurn` keeps `turnActive` true and starts a 20 s fallback (`HOLD_MS`); no `onTurnEnd`, so no notification, no `dispatchNext`. An assistant / stream event or replay clears the fallback; when the fallback already fired, the next such event calls `onTurnResume` and the session is running again. Stop: `dropWaiting` sends `cancel_async_message` per waiting uuid and `stopSession` names the lost corrections in a notice. Exit: `clear`.
@@ -284,7 +285,7 @@ Since 2026-11-16 also: the model-server gate (one turn at a time), the stall clo
 ## Plan and Background tasks panes
 - Frontend only, no route. `plan/plan-source.js` `planState(session)` scans `session.items` backwards for the latest top-level `ExitPlanMode` plan and `TodoWrite` list and stops at a clear divider (`cleared: true`, set by `/clear` in `session-service.js`; older sessions: text starting "שיחה חדשה"); a pending `ExitPlanMode` in `session.pendingPermissions` overrides the plan and marks it "ממתינה לאישור". `plan/plan-pane.js` renders it (Markdown through `renderMarkdown`, which escapes raw HTML)
 - `tasks/tasks-pane.js` draws `session.tasks` (from `task-tracker.js` through the session meta) and redraws on the normal pane refresh; output is read on demand and again when a task's signature changes, throttled to 2 s, on a render only (the CLI gives a tail, not a stream). The cache is keyed by session and task id. `tasks/task-format.js` and `tasks/task-actions.js` were moved unchanged out of `panels/panel-tasks.js`, which imports them
-- Entry points: the "עוד" menu through the generic `onTogglePane(id)` / `paneOpen(id)` of `chrome.js` and the rail's Tasks card. No topbar icon, no shortcut. Security: no new surface; model-controlled plan text goes through the Markdown escaper, task text through `textContent`
+- Entry points: the pane area's "+" menu (offered only with content; since 2026-12-09) and the rail's Tasks card. No shortcut. Security: no new surface; model-controlled plan text goes through the Markdown escaper, task text through `textContent`
 
 ## MCP elicitation cards
 - An MCP server's request for input arrives as `control_request` subtype `elicitation`. `lib/runtime-permissions.js` passes it through `lib/elicitation/elicitation-normalize.js` (limits, flat field list, `json` fallback for unsupported types, URL kept only as text plus an `openable` http/https check) and stores the result in the same `runtime.pending` map as permission prompts, with `kind: 'elicitation'`. So the idle timer, `pendingFor` / session meta `pendingPermissions`, the `permission` / `permission-resolved` SSE events, `control_cancel_request`, exit cleanup, the "waiting" notification, the sidebar state and the split pane all work unchanged
@@ -309,7 +310,7 @@ The browser loads metadata (`/api/state`), then the items of the sessions on scr
 - **Tool limits** (`lib/tool-limits/`): `optionArgs` builds `--tools` / `--disallowedTools`; `mcp-apply.js` sends `mcp_toggle` after `initialize`.
 - **Robustness**: `lib/safe-file.js` (atomic write with `.bak`, corrupt-file handling) under `session-store.js`; `lib/event-hub.js` + `lib/event-buffer.js` (ids, replay, `resync`, heartbeat, drop of a blocked client). The browser's `api.js` `subscribe` handles `resync`.
 - **Hunk revert** (`lib/git/hunk-revert.js`, `hunk-routes.js`): the server rebuilds the diff, checks the hunk hash shared with the browser (`public/js/panes/hunk-hash.js`, loaded on the server as a data: URL ES module) and applies `git apply -R` through `lib/git/run.js` (`git()` takes `input`).
-- **Debt**: `lib/session-service.js` 174 lines, `lib/session-runtime.js` 154, `public/js/app.js` 153 (budget ~150); hand-merged lines with two statements in `session-messages.js` (11), `session-runtime.js` (15), `session-service.js` (20, 22, 24) and `api-routes.js` (12).
+- **Debt**: `public/js/app.js` 153 (budget ~150); hand-merged lines with two statements in `session-messages.js` (11), `session-runtime.js` (14, 15), `session-service.js` (17) and `api-routes.js` (12).
 
 ## Models
 - `GET /api/models` (`lib/model-list.js`): with a custom `ANTHROPIC_BASE_URL` the list is the model server's
@@ -331,7 +332,7 @@ The browser loads metadata (`/api/state`), then the items of the sessions on scr
 - One place for session settings that become CLI flags: `textChanges(patch, current, config)` trims and validates a PATCH
   (model, effort, agent, outputStyle, fallbackModel) and `optionArgs(session, config, supports)` returns flags whose values are
   separate argv items. `cli-args.js` calls it once. A new option is an entry there plus a store field and a restart key in
-  `session-runtime.js` `applySettings`. Not yet moved in: the other flags that `cli-args.js` builds itself (`--effort`, `--agent`, ...)
+  `runtime-control.js` `applySettings`. Not yet moved in: the other flags that `cli-args.js` builds itself (`--effort`, `--agent`, ...)
 - Value rules for the four text options (2026-10-30, `checkText(key, value)`, exported): `model` and `agent` must match `MODEL_ID` (the same
   pattern as `fallbackModel`: `^[A-Za-z0-9][A-Za-z0-9._:/@+[\]-]{0,127}$`, because both go into argv through the `.cmd` shim, where `%` and a
   leading dash are a problem; plugin agents are `plugin:name`); `effort` is `''` or `low|medium|high|xhigh|max` (synced by hand with
@@ -346,11 +347,16 @@ The browser loads metadata (`/api/state`), then the items of the sessions on scr
   `thinkingOff` -> env `MAX_THINKING_TOKENS=0` (`session-env.js` `withSessionEnv`, applied by `startProcess` in `session-runtime.js`, so it
   covers a restart and a spare adoption path the same way; no flag); `systemPrompt` + `systemPromptMode` -> a file in
   `<data>/session-settings/<id>.system-prompt.md` passed as `--append-system-prompt-file` / `--system-prompt-file` only when `--help` lists
-  the flag (`session-prompt.js`; never argv text, because `quoteForCmd` refuses `%` and mangles quotes); `safeMode` -> `requireMode(mode, safe)`
-  in `session-common.js` with the rule in `session-safe-mode.js` (forbids `bypassPermissions` and `auto`); `color` -> a whitelisted key
+  the flag (`session-prompt.js`; never argv text, because `quoteForCmd` refuses `%` and mangles quotes); `safeMode` / `restricted` -> `requireMode(mode, {safeMode, restricted})`
+  (PATCH, permission answer) and `startMode` (create/fork demote to `default`) in `session-common.js`, with the rule in `session-safe-mode.js`
+  (safe mode forbids `bypassPermissions` and `auto`, restricted forbids `bypassPermissions`); `color` -> a whitelisted key
   (`session-color.js`), GUI only, never reaches the CLI. Restart keys: `thinkingOff`, `systemPrompt`, `systemPromptMode`; `safeMode` and
   `color` apply at once. A fork copies all but `color` (`copiedOptions`). `cli-capabilities.js` flag detection now sees camelCase flags
   (`--[a-z][A-Za-z-]+`). See spec.md "Session options: thinking, system prompt, safe mode, color"
+
+## CLI 2.1.314 flag batch (2026-12-08, DECISIONS.md)
+- Stream flags (`cli-flags/stream-flags.js`): `--include-hook-events` makes the CLI emit hook events; `lib/hook-events.js` turns each into a `hook` item that is a GUI extra (`pushExtra`, kept in `sessions.json`) because the CLI file holds none; `--forward-subagent-text` only fills the already-nested subagent items. Per-session `restricted` / `bare` live in `session-modes.js` (restart keys, copied by forks), `pluginDirs` are validated in `plugin-dirs.js`; every flag is passed only when `--help` lists it (2.1.246 lacks `--restricted` and `--permission-prompts`).
+- Prompt-free scheduled runs: `schedule/no-prompts.js` `runSettings` chooses `--permission-prompts none` (through `cli-flags/prompt-tool.js`), else mode `dontAsk`, else nothing; never an approval. `claude purge` goes through `cli-purge.js` (one known folder, no `--all`), the confirmation is in the browser (`risk.js`).
 
 ## Responsiveness
 - The CLI's startup (seconds) is paid while typing (step 0), not after Enter

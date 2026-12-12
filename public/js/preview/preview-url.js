@@ -3,13 +3,14 @@
  * can show, and the preview route's URL of a file.
  */
 
-const HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+// localhost, any plain ASCII subdomain of it (app.localhost: browsers send it to this machine), 127.0.0.1 and [::1]
+const LOCAL_HOST = /^(?:localhost|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+localhost|127\.0\.0\.1|\[::1\])$/;
 const DEFAULT_PORTS = { 'http:': '80', 'https:': '443' };
 const KINDS = { html: ['html', 'htm'], image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico'], pdf: ['pdf'] };
 
 /**
- * Checks an address typed into the pane. Only http(s) on this machine, spelled exactly localhost / 127.0.0.1 / [::1]
- * (no decimal, hex or short IPv4 forms, no trailing dot, no credentials), and never the GUI's own port: a page there
+ * Checks an address typed into the pane. Only http(s) on this machine, spelled exactly localhost / *.localhost / 127.0.0.1 /
+ * [::1] (no decimal, hex or short IPv4 forms, no trailing dot, no credentials), and never the GUI's own port: a page there
  * would be the GUI's origin, and the API has no authentication.
  * @param {string} text what the user typed
  * @param {string|number} ownPort the GUI's port (location.port)
@@ -24,12 +25,12 @@ export function checkLocalUrl(text, ownPort) {
   const authority = head[2];
   if (authority.includes('@')) return { error: 'כתובת עם שם משתמש או סיסמה לא נתמכת' };
   const spelled = authority.match(/^(\[[^\]]*\]|[^:]*)(?::(\d{1,5}))?$/);
-  if (!spelled || !HOSTS.includes(spelled[1].toLowerCase())) {
-    return { error: 'אפשר להציג רק כתובות של המחשב הזה: localhost, 127.0.0.1 או [::1]' };
+  if (!spelled || !LOCAL_HOST.test(spelled[1].toLowerCase())) {
+    return { error: 'אפשר להציג רק כתובות של המחשב הזה: localhost, *.localhost, 127.0.0.1 או [::1]' };
   }
   let url;
   try { url = new URL(raw); } catch { return { error: 'כתובת לא תקינה' }; }
-  if (!DEFAULT_PORTS[url.protocol] || !HOSTS.includes(url.hostname) || url.username || url.password) return { error: 'כתובת לא תקינה' };
+  if (!DEFAULT_PORTS[url.protocol] || !LOCAL_HOST.test(url.hostname) || url.username || url.password) return { error: 'כתובת לא תקינה' };
   const port = url.port || DEFAULT_PORTS[url.protocol];
   if (port === '0') return { error: 'פורט לא תקין' };
   if (port === String(ownPort)) return { error: 'זו הכתובת של הממשק עצמו. אי אפשר להציג אותו בתצוגה המקדימה.' };

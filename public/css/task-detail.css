@@ -1,0 +1,12 @@
+/* Subagent detail inside a background task row (public/js/tasks/subagent-detail.js). */
+.subagent-detail { display: grid; gap: 4px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.subagent-detail[data-depth="2"] { margin-inline-start: 12px; }
+.subagent-detail[data-depth="3"], .subagent-detail[data-depth="4"], .subagent-detail[data-depth="5"] { margin-inline-start: 24px; }
+.subagent-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.subagent-context { display: flex; align-items: center; gap: 8px; }
+.subagent-bar { flex: 0 0 90px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.subagent-bar-fill { display: block; height: 100%; background: var(--success); }
+.subagent-bar-fill[data-level="warn"] { background: var(--warning); }
+.subagent-bar-fill[data-level="over"] { background: var(--danger); }
+.subagent-prompt summary { cursor: pointer; }
+.subagent-prompt pre { max-height: 160px; overflow: auto; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--text); }

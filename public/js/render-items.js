@@ -9,6 +9,7 @@ import { renderShellItem, shellItemMarkdown } from './terminal/shell-item.js';
 import { rewindButton } from './rewind/rewind-button.js';
 import { renderVerifyItem } from './verify/verify-item.js';
 import { messageTime } from './transcript/message-time.js';
+import { renderHookRow } from './hooks/hook-row.js';
 
 const LOOKS_LIKE_MARKDOWN = /(^|\n)(#{1,4} |\|.*\||[-*] |\*\*)/;
 const copySources = new WeakMap(); // copy button -> the message's original text (Markdown for Claude's answers)
@@ -93,6 +94,7 @@ function build(item, context) {
     case 'result': return renderResult(item, context?.toolCalls ?? null);
     case 'command-output': return renderCommandOutput(item);
     case 'shell': return renderShellItem(item);
+    case 'hook': return renderHookRow(item);
     case 'divider': return h('div', { class: 'divider' }, item.text);
     case 'error': return h('div', { class: 'error-card', dir: 'auto' }, icon('alert'), h('div', null, item.text));
     default: return h('div', { class: 'notice', dir: 'auto' }, icon(item.level === 'warning' ? 'alert' : 'info'), h('span', null, item.text));

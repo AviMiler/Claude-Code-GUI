@@ -144,3 +144,7 @@ dialog.file-viewer::backdrop { background: rgba(20, 20, 19, .42); }
 .file-line .line-text { padding-left: 4px; }
 .file-line.marked { background: var(--accent-soft); }
 .file-line.marked .line-no { color: var(--accent-strong); }
+/* JSON editors (json-assist.js): the broken-syntax mark and its message under the text area */
+textarea.code.invalid { border-color: var(--danger); }
+.json-syntax-error { margin-top: 6px; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 13px; }
+.json-syntax-error[hidden] { display: none; }

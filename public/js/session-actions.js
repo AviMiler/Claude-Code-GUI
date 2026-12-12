@@ -53,7 +53,7 @@ export function createSessionActions(view, report) {
       if (!fork) return;
       state.sessions.set(fork.id, fork);
       view.selectSession(fork.id);
-      toast('נוצר ענף חדש של השיחה');
+      toast(fork.notice || 'נוצר ענף חדש של השיחה');
     },
     /** @param {string|null} [name] asked for when missing @param {string} [id] the open session by default (a row menu passes its own) */
     async rename(name, id = state.activeId) {

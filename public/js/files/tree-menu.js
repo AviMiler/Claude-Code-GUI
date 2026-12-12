@@ -1,16 +1,22 @@
-/** The right-click menu of a Files-pane tree row: open its folder (a file's own folder) in a new terminal. */
-import { icon } from '../icons.js';
+/**
+ * The right-click menu of a Files-pane folder row: a new terminal in it and the path copies. A file row has no handler
+ * here: it carries data-file-path, so the page's file menu (context-menu/file-menu.js) opens on it.
+ */
 import { openContextMenu } from '../context-menu/menu.js';
+import { copyPathEntries } from '../context-menu/file-menu.js';
+import { joinPath } from '../context-menu/paths.js';
 import { canOpenInTerminal, openInTerminal } from '../terminal/open-in-terminal.js';
 
 /**
- * @param {{id:string}} session @param {string} path relative to the session's folder (the server resolves and validates it)
+ * @param {{id:string, cwd:string}} session @param {string} path relative to the session's folder (the server resolves and validates it)
  * @returns {(event:MouseEvent)=>void} a contextmenu listener
  */
-export function terminalMenu(session, path) {
+export function folderMenu(session, path) {
   return event => {
-    if (!canOpenInTerminal(session.id)) return;
     event.preventDefault();
-    openContextMenu(event, [{ icon: 'terminal', title: 'פתיחה בטרמינל', onSelect: () => openInTerminal(session.id, path) }]);
+    openContextMenu(event, [
+      canOpenInTerminal(session.id) && { icon: 'terminal', title: 'פתיחה בטרמינל', onSelect: () => openInTerminal(session.id, path) },
+      ...copyPathEntries(session, joinPath(session.cwd, path)),
+    ].filter(Boolean));
   };
 }

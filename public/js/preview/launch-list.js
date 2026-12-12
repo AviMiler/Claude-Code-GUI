@@ -1,7 +1,8 @@
 /**
  * The preview pane's dev-server section: the configurations of the session folder's `.claude/launch.json`, a "הפעלה"
  * button each (a confirmation shows the exact command first; nothing ever starts on its own), a stop button, the status
- * and the last log lines (textContent only). Polls the server while a dev server of the session is active and the pane
+ * and the last log lines (textContent only). A url-only entry (attach) runs nothing: its "פתיחה" button just shows the url
+ * in the preview, without a confirmation. Polls the server while a dev server of the session is active and the pane
  * shows. When a server this tab started answers on its port, `onReady` points the preview at it.
  */
 import { h } from '../dom.js';
@@ -88,18 +89,25 @@ export function createLaunchList({ onReady }) {
     return details;
   }
 
+  function action(entry, running, busy) {
+    if (entry.attach) return h('button', { type: 'button', class: 'btn small primary', title: entry.url, onClick: () => onReady(entry.url) }, 'פתיחה');
+    if (running) return h('button', { type: 'button', class: 'btn small', disabled: busy, onClick: () => stop(entry.name) }, 'עצירה');
+    return entry.executable && h('button', { type: 'button', class: 'btn small primary', disabled: busy, onClick: () => start(entry) }, 'הפעלה');
+  }
+
   function item(entry, server) {
     const busy = pending.has(entry.name);
     const running = server && ACTIVE.includes(server.status);
-    const status = server ? `${STATUS[server.status] || server.status}${server.ready ? ' · עונה' : ''}` : '';
+    const moved = server && server.port !== entry.port ? ` · פורט ${server.port}` : ''; // the configured port was busy (autoPort)
+    const status = server ? `${STATUS[server.status] || server.status}${server.ready ? ' · עונה' : ''}${moved}` : '';
     return h('div', { class: 'launch-item' },
       h('div', { class: 'launch-head' },
         h('strong', { class: 'launch-name', dir: 'auto' }, entry.name),
+        entry.attach && h('code', { class: 'launch-command', dir: 'ltr' }, new URL(entry.url).host), // which local service opens, whatever the name says
         status && h('span', { class: `launch-status ${server.status}` }, status),
         h('span', { class: 'launch-spacer' }),
         server?.ready && server.url && h('button', { type: 'button', class: 'btn small ghost', onClick: () => onReady(server.url) }, 'הצג'),
-        running ? h('button', { type: 'button', class: 'btn small', disabled: busy, onClick: () => stop(entry.name) }, 'עצירה')
-          : entry.executable && h('button', { type: 'button', class: 'btn small primary', disabled: busy, onClick: () => start(entry) }, 'הפעלה')),
+        action(entry, running, busy)),
       entry.executable && h('code', { class: 'launch-command', dir: 'ltr', title: entry.cwd }, formatCommand(entry.program, entry.args)),
       server?.error && h('div', { class: 'editor-note error', role: 'alert' }, server.error),
       server && logView(server));

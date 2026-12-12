@@ -10,6 +10,7 @@ import { icon } from '../icons.js';
 import { toast } from '../ui.js';
 import { STATUS, TYPE_LABELS, duration } from './task-format.js';
 import { readTaskOutput, stopTask } from './task-actions.js';
+import { isSubagent, subagentDetail } from './subagent-detail.js';
 
 const REFRESH_MS = 2000;
 
@@ -38,13 +39,15 @@ export function createTasksPane({ rerender }) {
     const entry = outputs.get(key);
     // An open output is read again once its task changed since the last read (also when it just ended).
     if (open && entry && entry.signature !== signature(task) && Date.now() - entry.at > REFRESH_MS) load(session.id, task);
-    const facts = [`התחיל ${timeAgo(task.startedAt)}`, duration(task), task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null,
+    const facts = [`התחיל ${timeAgo(task.startedAt)}`, duration(task),
+      !isSubagent(task) && task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null, // a subagent's tokens are shown by its context line
       task.usage?.toolUses ? `${task.usage.toolUses} קריאות כלים` : null, task.lastTool && task.status === 'running' ? `כלי אחרון: ${task.lastTool}` : null].filter(Boolean).join(' · ');
     return h('div', { class: 'task-card', dataset: { status: task.status } },
       h('div', { class: 'task-head' }, h('span', { class: `badge ${tone}` }, label), TYPE_LABELS[task.type] && h('span', { class: 'badge' }, TYPE_LABELS[task.type]),
         task.agent && h('span', { class: 'badge' }, task.agent)),
       h('div', { class: 'task-title', dir: 'auto' }, task.description || task.agent || task.id),
       h('div', { class: 'task-facts' }, facts),
+      isSubagent(task) && subagentDetail(task),
       task.summary && h('div', { class: 'task-summary', dir: 'auto' }, task.summary),
       h('div', { class: 'task-actions' },
         h('button', { type: 'button', class: 'btn small', onClick: () => { if (!shown.delete(key)) { shown.add(key); load(session.id, task); } rerender(); } }, icon('terminal'), open ? 'הסתרת פלט' : 'פלט'),

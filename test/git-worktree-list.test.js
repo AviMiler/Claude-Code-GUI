@@ -93,3 +93,28 @@ test('removal keeps the branch and an archived session can be restored afterward
   await restoreWorktree(stored);
   assert.ok(fs.existsSync(path.join(tree, 'base.txt')));
 });
+
+test('more entries than are described at once are all listed', async () => {
+  const { root } = setup();
+  for (let i = 0; i < 5; i++) sh(root, 'worktree', 'add', '-q', '-b', `extra${counter}-${i}`, path.join(root, '.claude', 'worktrees', `x${i}`), 'HEAD');
+  const project = (await listWorktrees()).projects.find(p => path.resolve(p.root) === path.resolve(root));
+  assert.strictEqual(project.worktrees.length, 6);
+});
+
+test('unarchive restores the worktree under the repo lock: 409 while another git write runs', async () => {
+  const { withRepoLock } = require('../lib/git/repo-lock');
+  const { unarchiveSession } = require('../lib/session-archive');
+  const { tree, stored } = setup({ session: false });
+  sh(stored.root, 'worktree', 'remove', tree);
+  const id = store.create({ name: 'locked', cwd: tree, mode: 'default', worktree: stored }).id;
+  store.update(id, { archived: true });
+  let release;
+  const held = withRepoLock(stored.root, () => new Promise(resolve => { release = resolve; }));
+  await assert.rejects(unarchiveSession(id), error => error.status === 409);
+  assert.strictEqual(store.get(id).archived, true);
+  release();
+  await held;
+  await unarchiveSession(id);
+  assert.strictEqual(store.get(id).archived, false);
+  assert.ok(fs.existsSync(tree));
+});

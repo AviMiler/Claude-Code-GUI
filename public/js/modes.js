@@ -16,8 +16,9 @@ export const MODES = [
     description: 'אין בדיקות הרשאה בכלל, כולל הרצת פקודות. רק בתיקייה שאתה סומך עליה.' },
 ];
 
-/** Modes safe mode forbids (lib/session-safe-mode.js). */
+/** Modes safe mode / restricted forbid (lib/session-safe-mode.js has the same two lists: change them together). */
 const SAFE_FORBIDDEN = ['bypassPermissions', 'auto'];
+const RESTRICTED_FORBIDDEN = ['bypassPermissions'];
 
 /** Shift+Tab cycles through these, like in the terminal. */
 export const MODE_CYCLE = ['default', 'acceptEdits', 'plan'];
@@ -29,11 +30,13 @@ export const EFFORT_LEVELS = [
 
 /**
  * Modes the installed CLI accepts (2.1.x lists "manual" for "default").
- * @param {string[]} cliModes From capabilities.permissionModes. @param {boolean} safe the session is in safe mode
+ * @param {string[]} cliModes From capabilities.permissionModes.
+ * @param {{safeMode?:boolean, restricted?:boolean}|null} [session] the session the menu is for (none: the new-session draft, no limits)
  */
-export function availableModes(cliModes = [], safe = false) {
+export function availableModes(cliModes = [], session = null) {
   const withoutAuto = isLocalModel() ? MODES.filter(mode => mode.value !== 'auto') : MODES; // auto's classifier needs an Anthropic model
-  const offered = safe ? withoutAuto.filter(mode => !SAFE_FORBIDDEN.includes(mode.value)) : withoutAuto; // safe mode: no mode that approves by itself
+  const forbidden = [...(session?.safeMode ? SAFE_FORBIDDEN : []), ...(session?.restricted ? RESTRICTED_FORBIDDEN : [])]; // no mode the session refuses
+  const offered = withoutAuto.filter(mode => !forbidden.includes(mode.value));
   if (!cliModes.length) return offered;
   return offered.filter(mode => cliModes.includes(mode.value) || (mode.value === 'default' && cliModes.includes('manual')));
 }
