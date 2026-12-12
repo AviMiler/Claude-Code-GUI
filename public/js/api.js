@@ -157,6 +157,7 @@ export const api = {
   /** The GUI's own config.json as text: { path, exists, content }; saving it needs a restart to take effect (lib/app-config/) */
   appConfig: () => request('GET', '/api/app-config'),
   saveAppConfig: content => request('PUT', '/api/app-config', { content }),
+  restartApp: () => request('POST', '/api/app-config/restart'),
   schedule: scheduleApi(request), // local scheduled tasks (schedule/schedule-api.js)
   devServers: devServerApi(request), // the preview pane's dev servers from .claude/launch.json (preview/dev-server-api.js)
   folders: (path, hidden) => request('GET', `/api/folders?${query({ path, hidden: hidden ? '1' : '' })}`),

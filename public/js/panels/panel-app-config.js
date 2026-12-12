@@ -17,12 +17,15 @@ export function renderAppConfigPanel(body, context) {
     await context.api.saveAppConfig(area.value);
     context.toast('נשמר ✓ – יש להפעיל מחדש את התוכנה כדי שהשינוי ייכנס לתוקף');
   }
+  const restart = () => context.ask({ title: 'להפעיל מחדש את התוכנה?', text: 'סשנים שרצים עכשיו ייעצרו.', confirmLabel: 'הפעלה מחדש' })
+    .then(yes => yes && context.api.restartApp()).catch(error => context.toast(error.message, 'error'));
 
   context.api.appConfig().then(file => {
     area.value = file.content;
     path.textContent = file.path;
     box.replaceChildren(h('div', { class: 'file-editor-status' }, path, file.exists ? null : badge('קובץ חדש', 'info')), area,
       h('div', { class: 'panel-toolbar', style: 'margin-top:8px' },
-        button('שמירה', () => save().catch(error => context.toast(error.message, 'error')), { variant: 'primary', small: false, iconName: 'check' })));
+        button('שמירה', () => save().catch(error => context.toast(error.message, 'error')), { variant: 'primary', small: false, iconName: 'check' }),
+        file.canRestart ? button('הפעלה מחדש', restart, { small: false, iconName: 'refresh' }) : null));
   }).catch(error => box.replaceChildren(errorBox(error)));
 }

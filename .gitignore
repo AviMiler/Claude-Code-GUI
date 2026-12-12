@@ -11,3 +11,9 @@ node_modules/
 
 # Packaged program (build/build-exe.js)
 dist/
+
+# Desktop (Electron) build
+desktop/node_modules/
+desktop/app/
+desktop/dist/
+desktop/config.default.json
