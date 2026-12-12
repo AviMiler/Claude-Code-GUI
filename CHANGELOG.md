@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 (desktop program with Electron)
+The user wants a real program, not a console + browser tab. `desktop/` wraps the same server in an Electron window.
+- Added: `desktop/main.js` (runs `server.js` in-process, window on `127.0.0.1:<port>`, single instance, links open in the real browser; config and data in the user profile (`userData`), config seeded from the default; started as `exe script.js` it acts like node for the verify Stop hook), `desktop/prepare.js`, `desktop/package.json` (electron 33 + electron-builder, its own node_modules; the root stays dependency-free), `public/icon.png`. Build: `cd desktop && npm install && npm run dist:win` (installer, needs Windows or wine) or `npm run dist:dir` (folder). `POST /api/app-config/restart` + a "הפעלה מחדש" button in the config panel (desktop only).
+- Verified: Electron under xvfb on Linux (server up, config seeded, restart route, node mode); the Windows folder was built but NOT run; the NSIS installer was NOT built here (wine segfaults in the container).
+- Known limits: unsigned (SmartScreen); on Windows the node-mode hook's stdin/stdout through a GUI-subsystem exe is untested (the hook fails open); no auto-update.
+
+## 2026-12-12 (packaged ClaudeGUI.exe, config.json editable from the GUI)
+Verified by running the packaged Linux build (server, API, "run a script" mode used by the verify Stop hook) and a unit test; the Windows exe was built (PE32+ x86-64) but NOT run (no Windows here).
+- Added (packaging): `build/build-exe.js` (`node build/build-exe.js` -> `dist/ClaudeGUI/`; `--host` builds for this machine) and `build/launcher.js`. The exe is a Node single-executable (the matching node.exe + a small launcher blob); the app stays as plain files in `app/`, `config.json` sits beside the exe, `data/` is created beside it. The launcher sets `CLAUDE_GUI_CONFIG` / `CLAUDE_GUI_DATA`, starts `server.js` and opens the browser on Windows (`CLAUDE_GUI_NO_BROWSER=1` skips). Run with a `.js` path first, the exe acts like `node script.js` (the verify Stop hook uses `process.execPath`). `dist/` is git-ignored.
+- Added (config): `lib/app-config/app-config-routes.js` (`GET/PUT /api/app-config`, validates JSON, object, `port`, `env`; atomic save with backup; answers `restartRequired`), `public/js/panels/panel-app-config.js` (settings panel "הגדרות התוכנה (config.json)"), `api.js` methods, `parseConfigText` exported, `test/app-config.test.js`.
+- Changed: the earlier rule "the GUI never writes config.json" now holds only for the keep-awake switch; the user asked for config editing inside the tool, so this panel writes it (only on the user's save).
+- Known limits: saved values apply after restarting the program (no in-GUI restart); the exe has no custom icon and is unsigned (SmartScreen may warn); `claudePath` relative to `app/`; the 16-20 git tests that fail in this Linux container fail without these changes too.
 Older entries: CHANGELOG-archive.md.
 
 ## 2026-12-09 (Anthropic Sans)
