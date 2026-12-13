@@ -9,7 +9,8 @@ node_modules/
 
 לשליחה.zip
 
-# Packaged program (build/build-exe.js)
+# Packaged programs (build-desktop.cmd, build-chrome-exe.cmd)
+release/
 dist/
 
 # Desktop (Electron) build

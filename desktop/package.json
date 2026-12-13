@@ -30,16 +30,13 @@
     ],
     "win": {
       "target": [
-        "nsis"
+        "portable"
       ],
       "icon": "build/icon.png",
       "signAndEditExecutable": false
     },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "perMachine": false,
-      "artifactName": "ClaudeCodeGUI-Setup.exe"
+    "portable": {
+      "artifactName": "ClaudeCodeGUI.exe"
     }
   }
 }
