@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-13 (build script)
+- Added: `build-desktop.cmd` at the project root: on Windows, `npm install` (first time) and `npm run dist:win` in `desktop/`, giving the installer and the unpacked folder in `desktop/dist/`. Not run (no Windows here).
+
 ## 2026-12-12 (desktop program with Electron)
 The user wants a real program, not a console + browser tab. `desktop/` wraps the same server in an Electron window.
 - Added: `desktop/main.js` (runs `server.js` in-process, window on `127.0.0.1:<port>`, single instance, links open in the real browser; config and data in the user profile (`userData`), config seeded from the default; started as `exe script.js` it acts like node for the verify Stop hook), `desktop/prepare.js`, `desktop/package.json` (electron 33 + electron-builder, its own node_modules; the root stays dependency-free), `public/icon.png`. Build: `cd desktop && npm install && npm run dist:win` (installer, needs Windows or wine) or `npm run dist:dir` (folder). `POST /api/app-config/restart` + a "הפעלה מחדש" button in the config panel (desktop only).
