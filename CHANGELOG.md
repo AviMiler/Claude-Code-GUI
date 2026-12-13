@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 (two EXE builds, one output folder)
+- Changed: exactly two ways to get an EXE, both write to `release/` (git-ignored): `build-desktop.cmd` -> `release/ClaudeCodeGUI.exe` (Electron, now one portable file; no NSIS installer, `desktop/dist/` deleted after the copy; reinstalls `node_modules` if `electron-builder` is missing) and `build-chrome-exe.cmd` -> `release/ClaudeGUI/` (Node single-executable, `build/build-exe.js`).
+- Changed: `build/launcher.js` opens the GUI as a Chrome app window (`--app=`), Edge if no Chrome, else the default browser. `build/build-exe.js` uses the local `node.exe` on Windows x64 (no download) and runs `npx.cmd` through a shell (EINVAL on Node 22).
+- Verified: both built here; `ClaudeGUI.exe` serves HTTP 200 on the configured port. NOT run: the portable EXE window and the Chrome app window. Building needs internet once (Electron, `postject`); running does not.
+
 ## 2026-12-13 (build script)
 - Added: `build-desktop.cmd` at the project root: on Windows, `npm install` (first time) and `npm run dist:win` in `desktop/`, giving the installer and the unpacked folder in `desktop/dist/`. Not run (no Windows here).
 
