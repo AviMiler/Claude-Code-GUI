@@ -18,3 +18,4 @@ desktop/node_modules/
 desktop/app/
 desktop/dist/
 desktop/config.default.json
+graphify-out/

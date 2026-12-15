@@ -13,6 +13,7 @@ import { openTool } from './open-tool.js';
 import { enableMessageCopy } from './message-copy.js';
 import { createTranscriptView } from './transcript/transcript-view.js';
 import { attachJumpLatest } from './transcript/jump-latest.js';
+import { captureView } from './transcript/keep-view.js';
 
 const NEAR_BOTTOM_PX = 140;
 
@@ -24,6 +25,7 @@ const NEAR_BOTTOM_PX = 140;
 export function createThread({ scroller, messages, onOpenGit }) {
   let live = { text: null, thinking: null, textValue: '', thinkingValue: '' };
   let frame = 0;
+  let shownId = null; // the session drawn now
   let heard = false; // anything from the CLI in this turn yet? (no: it is still starting up)
   let activeTool = null;
   let outcome = 'done';
@@ -127,6 +129,9 @@ export function createThread({ scroller, messages, onOpenGit }) {
 
   /** Re-renders a whole session (on switch). */
   function show(session) {
+    // The same session drawn again (history reload): keep open rows and the scroll position; a switch starts at the end.
+    const restore = session && session.id === shownId ? captureView(scroller, messages) : null;
+    shownId = session?.id || null;
     setRunning(false);
     messages.replaceChildren();
     (session?.items || []).forEach((item, index) => {
@@ -140,7 +145,8 @@ export function createThread({ scroller, messages, onOpenGit }) {
     }
     else settleTools(messages);
     view.show(session);
-    requestAnimationFrame(scrollToEnd);
+    if (restore) restore();
+    else requestAnimationFrame(scrollToEnd);
   }
 
   return { show, append, delta, setRunning, activity, scrollToEnd, element: messages, view };

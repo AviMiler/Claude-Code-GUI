@@ -580,3 +580,9 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 **Decision:** The second pane has a live thread, its approval cards and a compact composer (text, send, stop). Attachments, slash menus, `@`, chips and `/btw` stay in the main composer; a swap button makes the pane's session the main one.
 **Alternatives considered:** A read-only second pane; a full second composer with every feature.
 **Why:** The use case (one session plans, another executes) needs sending to both, so read-only is not enough. A full second composer would duplicate menus, attachments and commands that are wired to the single active session, for little gain; one-click swap covers them.
+
+
+## [2026-12-15] A redraw of the same session keeps open rows and the scroll place
+**Decision:** `thread.show` for the session already shown restores open/closed state and an anchored scroll position (`transcript/keep-view.js`); only a switch or a near-bottom user goes to the end.
+**Alternatives considered:** Diffing the history against the DOM and appending only new items.
+**Why:** The server rebuilds the history after each turn (`history` event), so a full redraw is by design; restoring state is smaller and safer than a diff, and the user reported rows collapsing and jumping.
