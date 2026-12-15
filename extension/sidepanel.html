@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>Claude Code</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    iframe { border: 0; width: 100%; height: 100%; display: block; }
+    iframe[hidden] { display: none; }
+    #notice { display: none; font: 14px sans-serif; padding: 16px; line-height: 1.6; }
+    #notice:not([data-state=""]) { display: block; }
+    #notice > section { display: none; }
+    #notice[data-state="down"] .down, #notice[data-state="stale"] .stale, #notice[data-state="bad-url"] .bad-url { display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="gui" title="Claude Code" hidden></iframe>
+  <div id="notice" data-state="">
+    <section class="down">
+      <p>השרת של Claude Code לא עונה בכתובת <b class="addr" dir="ltr"></b>.</p>
+      <p>הפעל אותו (<code>node server.js</code> או ClaudeGUI.exe); החלונית מנסה שוב לבד כל כמה שניות. אפשר גם לשנות את הכתובת בהגדרות התוסף.</p>
+    </section>
+    <section class="stale">
+      <p>משהו עונה בכתובת <b class="addr" dir="ltr"></b>, אבל הממשק לא נפתח בחלונית.</p>
+      <p>אם זה השרת של Claude Code, הפעל אותו מחדש (גרסה שלפני התוסף לא מתירה להציג אותו בחלונית). אחרת תוכנה אחרת תופסת את הפורט: שנה את הכתובת בהגדרות.</p>
+    </section>
+    <section class="bad-url">
+      <p>כתובת השרת בהגדרות (<b class="addr" dir="ltr"></b>) לא תקינה: רק <code dir="ltr">http://127.0.0.1:PORT</code> או <code dir="ltr">http://localhost:PORT</code>.</p>
+    </section>
+    <p><button id="retry" type="button">נסה שוב</button> <button id="options" type="button">הגדרות</button></p>
+  </div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

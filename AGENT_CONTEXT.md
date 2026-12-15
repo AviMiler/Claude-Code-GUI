@@ -5,7 +5,7 @@ _Last updated: 2026-12-09 (develop, pushed). History: CHANGELOG.md (older: CHANG
 Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code tab). Zero-npm-dependency Node.js server keeps one long-lived `claude -p --input-format stream-json --output-format stream-json` process per session and uses the CLI's control protocol. Built for a corporate Windows machine (closed/offline, no other terminal); target model is LOCAL (qwen via Ollama at `ANTHROPIC_BASE_URL`), Claude Code 2.1.246 (`npm pack @anthropic-ai/claude-code-win32-x64@2.1.246`). The dev machine runs the same CLI against Anthropic.
 
 ## Current State
-- Shipped: everything in spec.md (596 tests pass: `node --test test/*.test.js`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
+- Shipped: everything in spec.md (628 tests pass: `node --test "test/*.test.js"`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
 - Known limits and accepted security issues (closed network, single user: no auth on 127.0.0.1, cross-site GET mostly closed by `X-Claude-Gui: 1`): ARCHITECTURE.md -> Security; full lists in the archive.
 - Size budget ~150 lines per file; none over since 2026-12-08 (new logic goes into new modules).
 
@@ -30,6 +30,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-15 Browser extension `extension/` (side panel = the GUI in a frame, page context, skills by page address), then a second pass the same day (exact origins, page text read at send, one panel per window, fixes); spec "Browser extension", DECISIONS.md. Headless Chrome/Edge check: CDP `Extensions.loadUnpacked` over `--remote-debugging-pipe` + `--enable-unsafe-extension-debugging` (branded Chrome ignores `--load-extension`).
 - 2026-12-09 Side pane area simplified: one top bar button, browser-like wrapping tabs with "+" and hide (user decision).
 - 2026-12-09 `launch.json` and the Files-tree menu aligned with the Desktop docs.
 - 2026-12-09 Scoped worktree record cleanup; Stop-hook cost kept (negligible).
@@ -42,4 +43,5 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - [ ] Real CLI 2.1.246: `--settings` Stop hook, `--tools`, `mcp_toggle`, timestamps, rewind, `/btw`, elicitation, fallback model.
 - [ ] Windows (real machine): keep-awake, DST/sleep, scheduled `rule`, dev servers, editor, commit/push, worktree lock, terminals.
 - [ ] Manual checks (user) of hook rows, the `noPrompts` form, restricted/bare, plugin dirs, purge and its session cleanup, launch.json dialog / attach entries / Files-tree menu (also on 2.1.246: `dontAsk` path, `restricted` hidden), and a browser check of subagent rows in the /tasks panel and pane: known window, unknown window, nested depth, prompt staying open across redraws; background subagents and non-Haiku models untested. Also visual checks: light theme, narrow window, dark chat folder, Edge preview, Hebrew keyboard shortcuts.
+- [ ] Manual checks (user) of the browser extension: the real side panel from the toolbar button, right-click asks (page / selection, also inside a frame), two windows, a TFS page and its skills, server stopped then started, an old server (stale note); open question: let the Preview pane render inside the panel (widen its `frame-ancestors`)?
 - [ ] At the end of development: build one self-contained Hebrew RTL HTML manual-test checklist (pass/fail/skip, notes, localStorage, print report).
