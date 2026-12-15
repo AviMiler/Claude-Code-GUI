@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>Claude Code – הגדרות התוסף</title>
+  <style>
+    body { font: 14px sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; line-height: 1.6; }
+    label.row { display: block; margin: 10px 0; }
+    input[type=text] { padding: 4px 6px; box-sizing: border-box; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+    th, td { text-align: right; padding: 3px 4px; border-bottom: 1px solid #ddd; }
+    td input[type=text] { width: 100%; }
+    .hint { color: #666; font-size: 12px; }
+    #status { margin-inline-start: 12px; color: #060; }
+  </style>
+</head>
+<body>
+  <h1>Claude Code – הגדרות התוסף</h1>
+  <label class="row">כתובת השרת: <input id="server" type="text" size="30" dir="ltr"></label>
+  <p class="hint">רק 127.0.0.1 או localhost (השרת עונה רק למחשב עצמו). ברירת מחדל: http://127.0.0.1:3737</p>
+  <label class="row"><input id="chat" type="checkbox"> סשן חדש הוא שיחה בלי פרויקט (אפשר לבטל במסך הפתיחה של החלונית)</label>
+
+  <h2>טעינת סקילים לפי העמוד</h2>
+  <p class="hint">כשכתובת העמוד מתאימה לכלל, החלונית מציעה לצרף להודעה הוראה לטעון את הסקילים (בחירה אוטומטית אם "אוטו׳" מסומן; תמיד אפשר לשנות לפני השליחה).
+    "חלק מהכתובת": טקסט שמופיע בכתובת, כמה חלופות מופרדות ב-<code>|</code>; אפשר גם ביטוי רגולרי בין לוכסנים, למשל <code dir="ltr">/_git\/.+\/pullrequest/i</code>.
+    "שרת": חלק משם השרת (ריק = כל שרת), למשל השרת של ה-TFS.</p>
+  <table>
+    <thead><tr><th>שם</th><th>שרת</th><th>חלק מהכתובת</th><th>סקילים (מופרדים בפסיק)</th><th>אוטו׳</th><th></th></tr></thead>
+    <tbody id="rules"></tbody>
+  </table>
+  <button id="add">הוספת כלל</button> <button id="reset">שחזור כללי ברירת המחדל</button>
+  <p><button id="save">שמירה</button><span id="status"></span></p>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

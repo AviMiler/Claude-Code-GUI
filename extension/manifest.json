@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Code – חלונית צד",
+  "description": "הממשק של Claude Code בחלונית צד בדפדפן, מותאם לעמוד הפתוח: הקשר העמוד, בחירה, וטעינת סקילים לפי הכתובת.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "114",
+  "icons": { "16": "icons/icon128.png", "48": "icons/icon128.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "Claude Code" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["sidePanel", "storage", "tabs", "scripting", "contextMenus"],
+  "host_permissions": ["<all_urls>"]
+}

@@ -26,6 +26,7 @@ import { viewModeLabel } from './transcript/view-mode.js';
 import { showLiveShells } from './terminal/shell-live.js';
 import { contextInfo } from './context/context-info.js'; import { refreshContext } from './context/context-live.js';
 import { createItemSync } from './sync/item-sync.js';
+import { startExtension } from './ext/ext-bridge.js';
 import { createStateLoader, rememberActive } from './sync/load-state.js'; import { watchSessionLinks, copySessionLink } from './sync/session-link.js';
 
 applyTheme();
@@ -146,3 +147,4 @@ bindShortcuts({
   ...extraShortcuts({ pane, side: id => panes.side.focusInput(id) }),
 });
 els.scroller.addEventListener('scroll', () => els.topbar.classList.toggle('scrolled', els.scroller.scrollTop > 4));
+startExtension({ app: els.app, area: els.composerArea, insert: (text, options) => composer.insert(text, options) }); // inside the browser extension's panel only

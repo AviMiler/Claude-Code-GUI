@@ -30,6 +30,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-15 Browser extension `extension/` (side panel = the GUI in a frame, page context, skills by page address); see its README.md and DECISIONS.md.
 - 2026-12-09 Side pane area simplified: one top bar button, browser-like wrapping tabs with "+" and hide (user decision).
 - 2026-12-09 `launch.json` and the Files-tree menu aligned with the Desktop docs.
 - 2026-12-09 Scoped worktree record cleanup; Stop-hook cost kept (negligible).

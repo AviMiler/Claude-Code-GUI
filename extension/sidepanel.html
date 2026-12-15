@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>Claude Code</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    iframe { border: 0; width: 100%; height: 100%; display: block; }
+    #down { display: none; font: 14px sans-serif; padding: 16px; line-height: 1.6; }
+    #down.on { display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="gui" title="Claude Code"></iframe>
+  <div id="down">
+    <p>השרת של Claude Code לא עונה בכתובת <b id="addr"></b>.</p>
+    <p>הפעל אותו (<code>node server.js</code> או ClaudeGUI.exe) ופתח את החלונית מחדש, או שנה את הכתובת בהגדרות התוסף.</p>
+    <p><button id="retry">נסה שוב</button> <button id="options">הגדרות</button></p>
+  </div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
