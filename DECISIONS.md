@@ -1,5 +1,10 @@
 # Decisions
 
+## [2026-12-15] Extension second pass: page text read at send time, exact origins, one panel per window
+**Decision:** The panel's 2-second watch reads only title, address and selection; the visible text is read when a message is sent (the GUI asks the panel, 2.5 s timeout). Messages between the GUI and the panel use the exact parent origin from `location.ancestorOrigins` (a GUI not framed by an extension page never enters extension mode). Each panel follows its own window; a right-click ask carries its window id. Page text is fenced (our tags escaped) and labelled as data. Saving only the rules does not reload the GUI.
+**Alternatives considered:** Keep reading `innerText` every 2 s (a full layout of large pages every 2 s, stale on single-page apps such as Azure DevOps); keep accepting any `chrome-extension://` sender (any extension that frames the page could post into it); pass the extension id in the URL (the server would have to trust a request value).
+**Why:** Review of the first build (bugs: lost asks, picks reset by every reading, wrong window with two windows, Chrome 114 vs `sidePanel.open`). Not changed, on purpose: `frame-ancestors chrome-extension:` (the server cannot know the id); the preview pane's `frame-ancestors 'self'` (it most likely does not render inside the panel, since every ancestor is checked; widening it is the user's call).
+
 ## [2026-12-15] The browser extension frames the GUI instead of re-implementing it
 **Decision:** The side panel is an iframe of the server's own page (`/?ext=1`); the page context travels by `postMessage` and is added to the message text by the GUI. Framing is allowed only for `/` with `?ext=1`, by `chrome-extension:`.
 **Alternatives considered:** Copy the GUI's code into the extension (two copies, MV3 forbids remote scripts); a new small chat UI (loses the permissions, tools, sessions and design the user wants).

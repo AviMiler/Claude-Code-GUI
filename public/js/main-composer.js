@@ -22,13 +22,13 @@ export function createMainComposer(area, { actions, runCommand }) {
   const composer = createComposer(area, {
     // delivery: while Claude works, Enter corrects the running turn and Alt+Enter queues (composer.js).
     async onSubmit(text, attachments = [], { delivery } = {}) {
-      if (attachments.length) return actions.send(decorateOutgoing(text), attachments, delivery); // with attachments it is a message to Claude, never a GUI command
+      if (attachments.length) return actions.send(await decorateOutgoing(text), attachments, delivery); // with attachments it is a message to Claude, never a GUI command
       const bang = bangCommand(text); // "!ls": a shell command in the session's folder, run at once even while Claude works
       if (bang !== null) return runBang(bang, { report: error => toast(error.message, 'error'), say: toast });
       const slash = parseSlash(text);
       const command = slash && findCommand(await getCommands(), slash.name);
       if (command && command.run !== 'send') { await runCommand(command, slash.args); return true; }
-      return actions.send(decorateOutgoing(text), [], delivery); // the browser extension's page context, if any
+      return actions.send(await decorateOutgoing(text), [], delivery); // the browser extension's page context, read at this moment, if any
     },
     onStop: () => actions.stop(),
     onQueueRemove: entry => actions.removeQueued(entry),
