@@ -1,5 +1,10 @@
 # Decisions
 
+## [2026-12-15] The browser extension frames the GUI instead of re-implementing it
+**Decision:** The side panel is an iframe of the server's own page (`/?ext=1`); the page context travels by `postMessage` and is added to the message text by the GUI. Framing is allowed only for `/` with `?ext=1`, by `chrome-extension:`.
+**Alternatives considered:** Copy the GUI's code into the extension (two copies, MV3 forbids remote scripts); a new small chat UI (loses the permissions, tools, sessions and design the user wants).
+**Why:** The user asked for the same design and abilities with as much existing code as possible. The server only answers 127.0.0.1 / localhost, so the iframe is same-origin with the API and the guard needs no change. Cost, accepted: any extension could frame that one page (it can already call the loopback server with host permissions). Skills load by an instruction in the message (the Skill tool), not by a CLI flag, so it works on every CLI version. Page text is only sent when ticked (20,000 characters at most).
+
 ## [2026-12-09] Side pane area: one top bar button, the tab strip manages the panes (the user's decision)
 **Decision:** The 8 per-pane top bar icons (and their overflow menu) are replaced by one "חלונית צד" button that shows / hides the whole area and keeps its tabs. The tab strip is the only place to manage panes: tabs always show title and a visible x, a "+" menu opens the other panes, a hide button at the strip edge. Shortcuts keep their behaviour.
 **Alternatives considered:** Keep the per-pane icons but make each one only open / switch, closing only by the tab's x.

@@ -1,0 +1,10 @@
+/* The GUI inside the browser extension's side panel (js/ext/ext-bridge.js): a narrow layout and the page-context bar. */
+body.ext .composer-hint { display: none; }
+.ext-bar { display: flex; flex-direction: column; gap: 4px; margin: 0 auto 6px; width: min(100%, 760px); padding: 6px 10px; box-sizing: border-box;
+  border: 1px solid var(--border, #d0d0d0); border-radius: 10px; font-size: 12px; background: var(--surface, transparent); }
+.ext-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ext-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ext-check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.ext-skills > span:first-child, .ext-empty { opacity: .7; }
+.ext-quick { border: 1px solid var(--border, #d0d0d0); background: transparent; color: inherit; border-radius: 6px; padding: 1px 8px; cursor: pointer; font: inherit; }
+.ext-quick:hover { background: rgba(127, 127, 127, .15); }

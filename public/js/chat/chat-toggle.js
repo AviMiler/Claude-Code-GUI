@@ -14,6 +14,11 @@ export function chatWanted() {
   return wanted;
 }
 
+/** Sets the choice from code (the browser extension's panel starts in a chat, ext/ext-bridge.js). */
+export function setChatWanted(on) {
+  wanted = on === true;
+}
+
 /**
  * @param {(on:boolean)=>void} onChange called after the choice changed (the page re-renders)
  * @returns {HTMLElement} the switch

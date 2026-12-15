@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 (browser extension: side panel)
+- Added: `extension/` (Chrome / Edge, Manifest V3, no build): a side panel that frames the existing GUI (`/?ext=1`), so the design and every feature are the GUI's own. The extension reads the active page (title, address, selection, visible text) and sends it by `postMessage`; the GUI (`public/js/ext/`, only with `?ext=1`) shows a bar above the composer where the user picks what goes along (page text, selection) and which skills to load, and `decorateOutgoing` appends it to the message.
+- Added: skill rules by page address (options page; defaults for TFS: `/_wiki/` -> tfs-wiki, `/_git/` -> tfs-code-search, work items / PR / builds -> tfs-access). A matched skill is ticked by itself; the message then carries a line asking Claude to load it with the Skill tool.
+- Added: right-click "ask Claude about the selection / page"; a new session in the panel is a chat without a project by default (`setChatWanted`, option in the settings).
+- Changed: `lib/static-files.js` lets ONLY `/` opened with `?ext=1` be framed, and only by `chrome-extension:`; every other answer keeps `frame-ancestors 'none'`.
+- Verified: `test/extension.test.js`; Chromium with the extension loaded: panel shows the GUI, context arrives, a sent message carries the page block (fake CLI cannot run on Linux). NOT verified: the real side-panel button, `scripting` on real pages, the TFS pages, Edge.
+
 ## 2026-12-13 (two EXE builds, one output folder)
 - Changed: exactly two ways to get an EXE, both write to `release/` (git-ignored): `build-desktop.cmd` -> `release/ClaudeCodeGUI.exe` (Electron, now one portable file; no NSIS installer, `desktop/dist/` deleted after the copy; reinstalls `node_modules` if `electron-builder` is missing) and `build-chrome-exe.cmd` -> `release/ClaudeGUI/` (Node single-executable, `build/build-exe.js`).
 - Changed: `build/launcher.js` opens the GUI as a Chrome app window (`--app=`), Edge if no Chrome, else the default browser. `build/build-exe.js` uses the local `node.exe` on Windows x64 (no download) and runs `npx.cmd` through a shell (EINVAL on Node 22).
