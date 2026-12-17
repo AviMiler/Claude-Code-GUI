@@ -3,6 +3,7 @@ import { api } from './api.js';
 import { buildCommands } from './command-catalog.js';
 
 const RECENT_KEY = 'claude-gui.recent-folders';
+const RECENT_MAX = 5;
 const CATALOG_TTL_MS = 5 * 60000;
 
 export const state = {
@@ -86,15 +87,34 @@ export async function getCommands(scope = currentScope()) {
   return buildCommands(await getCatalog(scope));
 }
 
-export function recentFolders() {
+let recents = []; // the server's list (data/recent-folders.json), loaded by loadRecentFolders
+
+function legacyRecents() {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(list) ? list.filter(item => typeof item === 'string') : [];
   } catch {
     return [];
   }
 }
 
+/** Loads the saved list from the server; a list an older version kept in the browser is moved there once. */
+export async function loadRecentFolders() {
+  try {
+    const { folders } = await api.recentFolders();
+    recents = folders;
+    const old = legacyRecents();
+    if (old.length) {
+      recents = [...new Set([...recents, ...old])].slice(0, RECENT_MAX);
+      if (recents.length !== folders.length) await api.setRecentFolders(recents);
+      try { localStorage.removeItem(RECENT_KEY); } catch { /* storage may be blocked */ }
+    }
+  } catch { /* the server cannot be asked: the list of this run only */ }
+}
+
+export const recentFolders = () => recents;
+
 export function rememberFolder(folder) {
-  const list = [folder, ...recentFolders().filter(item => item !== folder)].slice(0, 5);
-  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* storage may be blocked */ }
+  recents = [folder, ...recents.filter(item => item !== folder)].slice(0, RECENT_MAX);
+  api.setRecentFolders(recents).catch(() => { /* kept in memory for this run */ });
 }

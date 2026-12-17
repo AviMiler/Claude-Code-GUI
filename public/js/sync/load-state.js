@@ -4,7 +4,7 @@
  * sessions on screen fetch what they missed (or everything, when the server's revision changed).
  */
 import { api } from '../api.js';
-import { state, getModels } from '../state.js';
+import { state, getModels, loadRecentFolders } from '../state.js';
 import { chooseDraftFolder } from '../folder-defaults.js';
 import { setGroups } from '../sidebar/groups-store.js';
 import { openSessionLink } from './session-link.js';
@@ -30,6 +30,7 @@ export function createStateLoader({ versionLabel, selectSession, refresh, itemSy
       return [session.id, { items: [], ...(old?.itemsRev && { items: old.items, itemsRev: old.itemsRev }), ...session }];
     }));
     state.config = config;
+    await loadRecentFolders(); // before the welcome page is drawn
     state.capabilities = capabilities;
     if (!state.draft.cwd) chooseDraftFolder(config.defaultCwd); // with the folder's remembered mode, model and effort
     versionLabel.textContent = capabilities.version ? `Claude Code ${capabilities.version}` : 'Claude Code לא זוהה';

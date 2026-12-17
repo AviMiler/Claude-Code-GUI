@@ -152,6 +152,9 @@ export const api = {
   /** Removes one listed worktree folder (never --force, the branch stays) -> { ok, branch, path }; a 409 carries the Hebrew reason. */
   removeWorktree: path => request('POST', '/api/worktrees/remove', { path }),
   /** { enabled, active, available, reason } (lib/keep-awake/); setKeepAwake(enabled) flips the switch kept in the data folder */
+  /** The welcome page's recent folders, kept in the data folder (lib/recent-folders.js) */
+  recentFolders: () => request('GET', '/api/recent-folders'),
+  setRecentFolders: folders => request('PUT', '/api/recent-folders', { folders }),
   keepAwake: () => request('GET', '/api/keep-awake'),
   setKeepAwake: enabled => request('PUT', '/api/keep-awake', { enabled }),
   /** The GUI's own config.json as text: { path, exists, content }; saving it needs a restart to take effect (lib/app-config/) */

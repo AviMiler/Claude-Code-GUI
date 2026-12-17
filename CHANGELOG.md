@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-17 (recent folders survive a restart)
+- Fixed: the welcome page's recent project folders were kept in the browser's `localStorage` and were lost when the app window/profile or port changed. They are now saved in `data/recent-folders.json` (`lib/recent-folders.js`, `GET/PUT /api/recent-folders`) and loaded with the state; a list an older version kept in the browser is moved to the server once. Code `public/js/state.js`, `public/js/sync/load-state.js`. Test `test/recent-folders.test.js`. Not browser-checked.
+
 ## 2026-12-15 (browser extension: second pass, bugs and hardening)
 - Fixed: each window's panel follows ITS window's active tab (`chrome.windows.getCurrent`), not the last focused window; a right-click ask goes only to the panel of the window it came from, is taken only once the GUI is ready (it was lost while the frame loaded) and is dropped after 2 minutes.
 - Fixed: the bar's skill and selection choices were reset to the rules' defaults by every 2-second reading (a new selection re-ticked a skill the user had unticked); now only another page or other offered skills reset them.
