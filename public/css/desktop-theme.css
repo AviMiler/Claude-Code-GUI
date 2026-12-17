@@ -1,0 +1,90 @@
+/* Desktop look, shell (loaded after the feature styles): sidebar, top bar, composer, side panes. Look only, no behaviour (the welcome page: welcome.css). */
+
+/* Sidebar: light gray, plain rows, a soft gray fill on the open row */
+.sidebar { background: var(--bg-sidebar); border-inline-end-color: var(--border); }
+.sidebar-top { padding: 14px 12px 6px 16px; padding-inline: 16px 12px; }
+.brand { font: 500 16px var(--font-ui); letter-spacing: 0; }
+.new-session { gap: 10px; margin: 6px 10px 2px; padding: 8px 10px; border-radius: 8px; font-size: 15px; font-weight: 400; }
+.new-session .plus { width: 18px; height: 18px; background: none; color: var(--text); }
+.new-session .plus .icon { width: 17px; height: 17px; }
+.new-session kbd { padding: 0; border: 0; background: none; color: var(--faint); font: 11px var(--font-ui); opacity: 0; transition: opacity .12s; }
+.new-session:hover kbd, .new-session:focus-visible kbd { opacity: 1; }
+/* the welcome page is the "new session" page: its row is the open one, like Desktop's "New" */
+.app:has(#messages[hidden]) .new-session { background: var(--surface-3); }
+.new-session:hover, .nav-item:hover, .session-row:hover, .section-toggle:hover { background: var(--surface-2); }
+.sidebar-nav { gap: 2px; padding: 0 10px 6px; }
+.nav-item { gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--text); font-size: 15px; }
+.nav-item .icon { width: 18px; height: 18px; color: var(--text-2); }
+/* search reads as one more row ("Search") until it is focused */
+.sidebar-search { margin: 0 10px 8px; }
+.sidebar-search .icon { inset-inline-start: 10px; top: 50%; width: 18px; height: 18px; color: var(--text-2); transform: translateY(-50%); }
+.sidebar-search input { padding: 7px 10px; padding-inline: 38px 10px; border-color: transparent; border-radius: 8px; background: transparent; font-size: 15px; }
+.sidebar-search input:placeholder-shown { direction: inherit; } /* dir="auto" makes an empty field LTR; the placeholder sits where the row text does */
+.sidebar-search input::placeholder { color: var(--text); opacity: 1; }
+.sidebar-search input:hover { background: var(--surface-2); }
+.sidebar-search input:focus { border-color: var(--border-strong); background: var(--surface); box-shadow: none; }
+.sidebar-search input:focus::placeholder { color: var(--faint); }
+.view-bar { margin: 4px 10px 2px; }
+.view-select { padding: 2px 4px; border-color: transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; }
+.view-select:hover { background: var(--surface-2); }
+.section-title { margin: 14px 4px 2px; }
+.section-toggle { padding: 3px 6px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.group-title { margin: 14px 10px 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.session-groups { padding: 0 10px 12px; }
+.session-row { padding: 7px 10px; border-radius: 8px; }
+.session-row[aria-current="true"] { background: var(--surface-3); box-shadow: none; }
+.session-row strong { font-size: 15px; font-weight: 400; color: var(--text); }
+.session-row small { color: var(--faint); font-size: 12px; }
+.grouping-switch, .segmented { border-radius: 8px; background: var(--surface-2); }
+.grouping-switch button, .segmented button { border-radius: 6px; }
+.sidebar-footer { padding: 10px 12px; border-top-color: var(--border); }
+
+/* Top bar, buttons, chips */
+.topbar { min-height: 50px; padding: 8px 16px; }
+.title-input { font-size: 15px; font-weight: 500; }
+.chip { border-color: var(--border); background: transparent; color: var(--muted); font-size: 13px; }
+button.chip:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.btn { border-radius: 8px; border-color: var(--border-strong); font-weight: 500; }
+.btn.primary { border-color: transparent; }
+.icon-button { border-radius: 8px; color: var(--text-2); }
+
+/* Composer: wide white box, hairline border, soft shadow; chips under the text are plain gray */
+.composer-area { padding: 0 28px 14px; }
+.composer { gap: 8px; padding: 14px 12px 10px; padding-inline: 18px 12px; border-color: var(--border-strong); border-radius: 20px;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); }
+.composer:focus-within { border-color: var(--border-strong); box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(0, 0, 0, .08); }
+:root[data-theme="dark"] .composer { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25); }
+.composer textarea { min-height: 48px; font-size: 16px; line-height: 1.6; }
+.composer textarea::placeholder { color: var(--muted); }
+.composer textarea:placeholder-shown { direction: inherit; } /* dir="auto" makes an empty box LTR: the Hebrew placeholder reads right to left */
+.composer-bar { gap: 4px; }
+.composer-chip { height: 32px; padding: 0 10px; border-color: transparent; border-radius: 8px; background: none; color: var(--text-2); font-size: 14px; }
+.composer-chip:hover { background: var(--surface-2); color: var(--text); }
+.composer-chip.mode-acceptEdits, .composer-chip.mode-manual, .composer-chip.mode-default, .composer-chip.mode-dontAsk { background: var(--surface-2); color: var(--text); }
+.round-button { width: 34px; height: 34px; border-color: transparent; color: var(--text-2); }
+.round-button .icon { width: 20px; height: 20px; }
+.send-button { width: 34px; height: 34px; border-radius: 10px; }
+.send-button:disabled { background: transparent; color: var(--faint); }
+.composer-hint { margin-top: 8px; color: var(--faint); font-size: 11.5px; }
+.composer-hint kbd { padding: 0; border: 0; color: var(--muted); font-size: 11px; }
+.queue, .prompt-card { border-radius: 16px; }
+.prompt-card { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.option { border-radius: 12px; }
+.popover { padding: 6px; border-color: var(--border); border-radius: 12px; }
+.menu-item { padding: 7px 10px; border-radius: 8px; }
+.menu-item .title { font-size: 14px; }
+
+/* Side panes: white, plain sections with small medium-weight titles, like Desktop's Environment pane */
+.pane-area { background: var(--bg); border-inline-start-color: var(--border); }
+.pane-tabbar { border-bottom-color: var(--border); }
+.pane-tab { height: 30px; border-radius: 8px; }
+.pane-tab.active { border-color: transparent; background: var(--surface-2); box-shadow: none; }
+.pane-tab-main { padding-inline: 10px 2px; font-weight: 500; }
+.pane-body { padding: 10px 16px 16px; }
+.detail-cards { gap: 0; }
+.detail-card { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+.detail-card-head { padding: 14px 2px 8px; font-size: 15px; }
+.detail-card-title { font-weight: 500; }
+.detail-row { padding: 5px 2px; font-size: 15px; }
+.detail-muted { padding-inline: 2px; }
+.pane-body > p.detail-muted:only-child { border-radius: 12px; }

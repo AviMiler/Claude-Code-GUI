@@ -1,0 +1,35 @@
+/* Welcome page (no session open), Desktop layout: greeting in the middle, the composer right under it, then one quiet
+   options row (folder, worktree, chat without a project, recent folders), then the keyboard hints. Look only (chrome.js renderWelcome).
+   While the welcome page shows, the thread, the welcome box and the composer area become "display: contents" so their children
+   are items of one centered column and `order` can put the options row under the composer. A conversation keeps the normal layout. */
+.chat:has(> .thread > #messages[hidden]) { align-items: center; justify-content: safe center; gap: 0; padding: 24px 0 6vh; overflow-y: auto; }
+.chat:has(> .thread > #messages[hidden]) > .thread,
+.chat:has(> .thread > #messages[hidden]) > .thread > .welcome,
+.chat:has(> .thread > #messages[hidden]) > .composer-area { display: contents; }
+.chat:has(> .thread > #messages[hidden]) > .thread > .jump-latest-anchor,
+.chat:has(> .thread > #messages[hidden]) > .composer-area > .prompt-cards:empty { display: none; }
+.chat:has(> .thread > #messages[hidden]) > .composer-area > * { order: 1; width: min(712px, calc(100% - 48px)); }
+.chat:has(> .thread > #messages[hidden]) > .composer-area > .composer-hint { order: 3; margin-top: 14px; }
+.chat:has(> .thread > #messages[hidden]) .composer textarea { min-height: 56px; }
+
+/* Greeting: large serif title, a short gray line under it */
+.welcome > h1 { width: calc(100% - 48px); margin: 0; text-align: center; font: 400 40px/1.2 var(--font-greeting); letter-spacing: -.01em; color: var(--text); }
+.welcome > p { width: calc(100% - 48px); margin: 6px 0 22px; text-align: center; color: var(--muted); font-size: 15px; }
+
+/* Options row under the composer: borderless gray controls, like Desktop's "claude-gui ⌄ · Local ⌄" */
+.welcome-options { order: 2; display: flex; flex-wrap: wrap; gap: 4px 2px; align-items: center; width: min(712px, calc(100% - 48px)); margin-top: 6px; padding-inline: 4px; }
+.welcome-options .folder-picker { gap: 6px; width: auto; max-width: 100%; padding: 2px 2px 2px 8px; padding-inline: 8px 2px; border: 0; border-radius: 8px; background: none; box-shadow: none; }
+.welcome-options .folder-picker:hover { background: var(--surface-2); }
+.welcome-options .folder-picker:focus-within { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.welcome-options .folder-picker .icon { width: 16px; height: 16px; color: var(--text-2); }
+.welcome-options .folder-picker input { field-sizing: content; min-width: 3ch; max-width: 280px; padding: 4px 0; color: var(--text); font: 14px var(--font-ui); text-overflow: ellipsis; }
+.welcome-options .folder-picker .btn { min-height: 26px; padding: 2px 8px; border-color: transparent; background: none; color: var(--muted); font-size: 13.5px; font-weight: 400; }
+.welcome-options .folder-picker .btn:hover { background: var(--surface-3); color: var(--text); }
+.welcome-options .worktree-toggle { gap: 6px; margin: 0; padding: 5px 8px; border-color: transparent; border-radius: 8px; color: var(--text-2); font-size: 14px; }
+.welcome-options .worktree-toggle.disabled { color: var(--faint); }
+.welcome-options .worktree-note { font-size: 12.5px; }
+.welcome-options .recent-folders { flex-wrap: wrap; gap: 2px; justify-content: flex-start; }
+.welcome-options .recent-folders .chip { padding: 4px 8px; border-color: transparent; border-radius: 8px; background: none; color: var(--muted); font-size: 13.5px; }
+.welcome-options .recent-folders .label { unicode-bidi: plaintext; } /* ".claude" keeps its dot in front; a Hebrew folder name stays RTL */
+.welcome-options .recent-folders .chip:hover { background: var(--surface-2); color: var(--text); }
+.welcome-options .folder-picker .btn .icon { display: none; } /* the row already starts with a folder icon */

@@ -1,6 +1,6 @@
 /** Frontend entry point: receives live events, keeps the views in sync, and wires the composer and menus. */
 import { subscribe } from './api.js';
-import { state, activeSession, getCommands, peekModels, modelLabel } from './state.js';
+import { state, activeSession, peekModels, modelLabel } from './state.js';
 import { createThread } from './thread.js';
 import { createMainComposer } from './main-composer.js';
 import { renderSidebar } from './sidebar.js';
@@ -9,7 +9,6 @@ import { renderTopbar, renderWelcome } from './chrome.js';
 import { renderPromptCards } from './prompt-cards.js';
 import { createActions } from './actions.js';
 import { createCommandRunner } from './command-runner.js';
-import { findCommand } from './command-catalog.js';
 import { applyTheme, toast } from './ui.js';
 import { handleEvent } from './events.js';
 import { renderPageStatus, watchPageVisibility } from './page-status.js';
@@ -80,7 +79,6 @@ function refresh() {
       cwd: state.draft.cwd, defaultCwd: state.config.defaultCwd,
       onFolder: cwd => { chooseDraftFolder(cwd); prefetchCatalog(); setTimeout(refresh); },
       onChat: () => { prefetchCatalog(); setTimeout(refresh); },
-      onSuggestion: async text => { const command = findCommand(await getCommands(), text.slice(1)); if (command) runCommand(command, '', { fromMenu: true }); },
     });
   }
   const settings = session || state.draft;

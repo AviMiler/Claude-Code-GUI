@@ -1,0 +1,57 @@
+/* Desktop look, conversation (loaded last): plain assistant text, white user card, quiet gray tool rows with a chevron. Look only. */
+.thread-column { padding: 24px 28px 28px; }
+
+/* User message: a white card with a hairline border */
+.msg-user { margin: 28px 0 14px; }
+.msg-user .bubble { padding: 12px 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); font-size: 16px; line-height: 1.6; }
+.msg-user.correction .bubble { border-style: dashed; border-color: var(--border-strong); }
+
+/* Assistant message: plain text, no box */
+.msg-assistant { margin: 10px 0 14px; color: var(--text); font-size: 16px; line-height: 1.65; }
+.markdown p, .markdown ul, .markdown ol, .markdown blockquote, .markdown table, .markdown .code-block { margin-bottom: 14px; }
+.markdown li { margin: 4px 0; }
+.markdown h2, .markdown h3, .markdown h4, .markdown h5 { font-weight: 600; letter-spacing: 0; }
+.markdown h2 { font-size: 20px; } .markdown h3 { font-size: 18px; } .markdown h4, .markdown h5 { font-size: 16px; }
+.markdown :not(pre) > code { padding: 2px 6px; border-radius: 6px; background: var(--code-bg); color: var(--text); font-size: .86em; }
+.markdown th { background: var(--surface-2); font-weight: 500; }
+.markdown blockquote { border-inline-start-width: 2px; }
+
+/* Code block: one rounded box, the language and copy button sit inside it without a bar */
+.code-block { border-color: var(--border); border-radius: 12px; background: var(--code-block); }
+.code-head { padding: 6px 8px 0 14px; padding-inline: 14px 8px; border-bottom: 0; background: none; color: var(--faint); font-size: 12px; }
+.code-head .btn { min-height: 24px; color: var(--muted); font-weight: 400; }
+.code-block pre { padding: 4px 16px 14px; font-size: 13.5px; line-height: 1.6; }
+.msg-time, .turn-meta { font-size: 12px; }
+.turn-meta { margin: 2px 0 18px; color: var(--faint); }
+
+/* Thinking, tool and tool-group rows: one quiet gray line, no box; a chevron after the text turns down when open */
+.thinking { margin: 4px 0; }
+.thinking summary, .tool > summary, details.tool-group > summary { gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: 8px; color: var(--muted); font-size: 15px; }
+.thinking summary:hover, .tool > summary:hover, details.tool-group > summary:hover { background: var(--surface-2); color: var(--text); }
+.thinking summary::after, .tool > summary::after, details.tool-group > summary::after {
+  content: ""; flex: none; order: 1; width: 6px; height: 6px; margin-inline: 2px 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  opacity: .75; transform: rotate(-45deg); transition: transform .15s; }
+[dir="rtl"] .thinking summary::after, [dir="rtl"] .tool > summary::after, [dir="rtl"] details.tool-group > summary::after { transform: rotate(135deg); }
+.thinking[open] > summary::after, .tool[open] > summary::after, details.tool-group[open] > summary::after { transform: rotate(45deg); }
+.tool > summary > .tool-state, .tool > summary > .open-file, details.tool-group > summary > .tool-state { order: 2; }
+.thinking-body { border-inline-start: 1px solid var(--border-strong); color: var(--muted); font-size: 15px; font-style: normal; }
+.tool { margin: 2px 0; border: 0; border-radius: 8px; background: none; box-shadow: none; }
+.tool[open] { background: none; }
+.tool-icon { color: var(--muted); }
+.tool-verb { color: inherit; font-weight: 400; }
+.tool-target { color: var(--faint); font-size: 13px; }
+details.tool-group > summary .tool-target { flex: 0 1 auto; color: var(--faint); font-size: 15px; }
+.tool[data-status="done"] > summary > .tool-state, details.tool-group > summary .tool-state:not(.error) { color: var(--faint); }
+.tool-detail { padding: 2px 8px 10px; padding-inline: 32px 8px; }
+.tool-pre, .diff { border: 1px solid var(--border); border-radius: 10px; background: var(--code-block); }
+.tool-pre.terminal { border-color: transparent; }
+.tool[data-status="error"] > summary { color: var(--danger); }
+.tool-children, details.tool-group > .tool-group-rows { border-inline-start: 1px solid var(--border-strong); }
+
+/* Cards inside the thread: white, hairline border */
+.todo-card, .turn-changes, .command-output { border-color: var(--border); border-radius: 12px; background: var(--surface); }
+.turn-changes { padding: 10px 14px; font-size: 14px; }
+.error-card { border-radius: 12px; }
+.notice { color: var(--muted); font-size: 14px; }
+.divider::before, .divider::after { border-top: 1px solid var(--border); }
+.working { font-size: 15px; }

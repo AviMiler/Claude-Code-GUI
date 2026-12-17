@@ -89,10 +89,6 @@ button.chip:hover { background: var(--surface-2); color: var(--text); }
 .folder-picker input { flex: 1; min-width: 0; padding: 4px 0; border: 0; background: none; font: 13px var(--font-mono); direction: ltr; text-align: left; }
 .folder-picker input:focus { outline: none; }
 .recent-folders { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; width: min(640px, 100%); }
-.suggestion { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-2); font-size: 13.5px; text-align: start; }
-.suggestion:hover { border-color: var(--border-strong); background: var(--surface-2); }
-.suggestion b { display: block; color: var(--text); font-family: var(--font-mono); font-size: 13px; direction: ltr; text-align: start; }
 
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); }

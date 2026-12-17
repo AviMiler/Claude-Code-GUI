@@ -2,7 +2,6 @@
 import { h, folderName, copyText } from './dom.js';
 import { colorDot } from './session-color/color-dot.js';
 import { icon } from './icons.js';
-import { crab } from './crab.js';
 import { showDropdown } from './popover.js';
 import { recentFolders } from './state.js';
 import { toast } from './ui.js';
@@ -14,15 +13,6 @@ import { projectFolder } from './worktree/project-folder.js';
 import { areaButton } from './panes/pane-area-button.js';
 import { isChat, CHAT_LABEL } from './chat/chat-session.js';
 import { createChatToggle, chatWanted } from './chat/chat-toggle.js';
-
-const SUGGESTIONS = [
-  { command: '/init', text: 'יצירת CLAUDE.md שמתעד את הפרויקט' },
-  { command: '/resume', text: 'המשך שיחה קודמת מהתיקייה' },
-  { command: '/mcp', text: 'שרתי MCP: סטטוס, כלים והוספה' },
-  { command: '/skills', text: 'Skills זמינים ויצירת Skill חדש' },
-  { command: '/agents', text: 'סוכני משנה (subagents)' },
-  { command: '/help', text: 'כל הפקודות וקיצורי המקלדת' },
-];
 
 function greeting() {
   const hour = new Date().getHours();
@@ -94,10 +84,12 @@ export function renderTopbar(bar, session, handlers) {
 
 /**
  * @param {HTMLElement} container
- * @param {{cwd:string, defaultCwd:string, onFolder:(cwd:string)=>void, onSuggestion:(command:string)=>void, onChat:(on:boolean)=>void}} options
+ * The page is the greeting and one quiet options row (folder, worktree, chat without a project, recent folders);
+ * in this state welcome.css shows the composer (with Clawd perched on it, clawd/perch.js) between the greeting and that row, like Desktop.
+ * @param {{cwd:string, defaultCwd:string, onFolder:(cwd:string)=>void, onChat:(on:boolean)=>void}} options
  *   onChat: the "chat without a project" switch changed (chat/chat-toggle.js); while it is on the folder choice is not shown
  */
-export function renderWelcome(container, { cwd, defaultCwd, onFolder, onSuggestion, onChat }) {
+export function renderWelcome(container, { cwd, defaultCwd, onFolder, onChat }) {
   const input = h('input', { value: cwd || defaultCwd, dir: 'ltr', 'aria-label': 'תיקיית עבודה', placeholder: defaultCwd, spellcheck: false });
   const worktree = createWorktreeToggle(() => input.value.trim() || defaultCwd);
   const chooseFolder = folder => { onFolder(folder); worktree.update(); };
@@ -111,18 +103,16 @@ export function renderWelcome(container, { cwd, defaultCwd, onFolder, onSuggesti
   });
   const chat = chatWanted();
   const recents = chat ? [] : recentFolders().filter(folder => folder !== input.value);
-  container.replaceChildren(...[
-    crab('still'),
+  container.replaceChildren(
     h('h1', null, `${greeting()}, במה נעבוד היום?`),
     h('p', null, chat ? 'שאלה כללית, בלי פרויקט: Claude יענה בלי לעבוד על תיקייה שלך.' : 'בחר תיקיית עבודה וכתוב משימה. Claude Code יעבוד בתיקייה הזו.'),
-    chat ? null : h('div', { class: 'folder-picker' }, icon('folder'), input, browse),
-    chat ? null : worktree.node,
-    createChatToggle(onChat),
-    recents.length ? h('div', { class: 'recent-folders' }, recents.map(folder => h('button', {
-      type: 'button', class: 'chip', title: folder, onClick: () => { input.value = folder; chooseFolder(folder); },
-    }, icon('history'), h('span', { class: 'label' }, folderName(folder))))) : null,
-    h('div', { class: 'suggestions' }, SUGGESTIONS.map(item => h('button', {
-      type: 'button', class: 'suggestion', onClick: () => onSuggestion(item.command),
-    }, h('b', null, item.command), item.text))),
-  ].filter(Boolean));
+    h('div', { class: 'welcome-options' }, ...[
+      chat ? null : h('div', { class: 'folder-picker' }, icon('folder'), input, browse),
+      chat ? null : worktree.node,
+      createChatToggle(onChat),
+      recents.length ? h('div', { class: 'recent-folders' }, recents.map(folder => h('button', {
+        type: 'button', class: 'chip', title: folder, onClick: () => { input.value = folder; chooseFolder(folder); },
+      }, icon('history'), h('span', { class: 'label' }, folderName(folder))))) : null,
+    ].filter(Boolean)),
+  );
 }

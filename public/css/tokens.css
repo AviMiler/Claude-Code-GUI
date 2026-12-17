@@ -1,40 +1,41 @@
-/* Design tokens: Claude desktop palette (ivory + clay), light and dark. */
+/* Design tokens: Claude Desktop palette (neutral white and grays, clay accent), light and dark. */
 /* Anthropic Sans is proprietary and not bundled: it is used if installed on the machine, or if the user drops the file at public/fonts/AnthropicSans.woff2.
    Hebrew glyphs (not in that font) fall back per-character to Segoe UI. */
 @font-face { font-family: "Anthropic Sans"; font-weight: 100 900; font-style: normal; font-display: swap;
   src: local("Anthropic Sans"), url("../fonts/AnthropicSans.woff2") format("woff2"); }
 :root {
-  --bg: #FAF9F5; --bg-sidebar: #F3F2EC; --surface: #FFFFFF; --surface-2: #F0EEE6; --surface-3: #E6E3D9;
-  --border: rgba(31, 30, 29, .12); --border-strong: rgba(31, 30, 29, .24);
-  --text: #1F1E1D; --text-2: #3D3D3A; --muted: #73726C; --faint: #9C9A92;
+  --bg: #FFFFFF; --bg-sidebar: #FAFAFA; --surface: #FFFFFF; --surface-2: #F2F2F2; --surface-3: #E3E3E3;
+  --border: rgba(0, 0, 0, .08); --border-strong: rgba(0, 0, 0, .14);
+  --text: #191919; --text-2: #333333; --muted: #666666; --faint: #8F8F8F;
   --accent: #D97757; --accent-strong: #C6613F; --accent-soft: rgba(217, 119, 87, .13); --on-accent: #FFFFFF;
   --success: #3A7D44; --success-soft: rgba(58, 125, 68, .12);
   --danger: #B53A2F; --danger-soft: rgba(181, 58, 47, .10);
   --warning: #A86A12; --warning-soft: rgba(196, 135, 30, .14);
   --info: #2F6EAB; --info-soft: rgba(47, 110, 171, .11);
-  --code-bg: #F2F0E8; --code-block: #F7F6F1;
+  --code-bg: #F2F2F2; --code-block: #FAFAFA;
   --diff-add: rgba(46, 160, 67, .14); --diff-del: rgba(218, 54, 51, .12);
-  --shadow-sm: 0 1px 2px rgba(31, 30, 29, .06);
-  --shadow-md: 0 4px 18px rgba(31, 30, 29, .08), 0 1px 3px rgba(31, 30, 29, .06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-md: 0 2px 12px rgba(0, 0, 0, .05), 0 1px 2px rgba(0, 0, 0, .04);
   --shadow-lg: 0 18px 60px rgba(31, 30, 29, .18), 0 2px 8px rgba(31, 30, 29, .08);
   --font-ui: "Anthropic Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-serif: var(--font-ui); /* headings use the same sans font as the rest of the UI (no serif/David for Hebrew) */
+  --font-greeting: "Iowan Old Style", "Palatino Linotype", Georgia, "Frank Ruehl CLM", "FrankRuehl", "Times New Roman", serif; /* only the welcome greeting, like Desktop */
   --font-mono: "Cascadia Code", "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
-  --radius-sm: 6px; --radius: 10px; --radius-lg: 16px; --radius-xl: 22px;
+  --radius-sm: 8px; --radius: 12px; --radius-lg: 16px; --radius-xl: 20px;
   --column: 768px; --sidebar-width: 280px;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #262624; --bg-sidebar: #1F1E1D; --surface: #30302E; --surface-2: #383835; --surface-3: #44443F;
-  --border: rgba(250, 249, 245, .10); --border-strong: rgba(250, 249, 245, .20);
-  --text: #F5F4EF; --text-2: #DEDCD2; --muted: #A6A39A; --faint: #7D7B73;
+  --bg: #1F1F1F; --bg-sidebar: #181818; --surface: #262626; --surface-2: #2E2E2E; --surface-3: #3A3A3A;
+  --border: rgba(255, 255, 255, .09); --border-strong: rgba(255, 255, 255, .16);
+  --text: #ECECEC; --text-2: #D4D4D4; --muted: #A3A3A3; --faint: #767676;
   --accent-soft: rgba(217, 119, 87, .18);
   --success: #7BC489; --success-soft: rgba(123, 196, 137, .14);
   --danger: #EE8A7E; --danger-soft: rgba(238, 138, 126, .13);
   --warning: #E3B062; --warning-soft: rgba(227, 176, 98, .14);
   --info: #8DB8E8; --info-soft: rgba(141, 184, 232, .13);
-  --code-bg: #1F1E1D; --code-block: #232321;
+  --code-bg: #2E2E2E; --code-block: #1A1A1A;
   --diff-add: rgba(70, 180, 90, .18); --diff-del: rgba(230, 80, 70, .18);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-md: 0 4px 18px rgba(0, 0, 0, .32), 0 1px 3px rgba(0, 0, 0, .3);
@@ -44,7 +45,7 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--font-ui); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font-ui); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

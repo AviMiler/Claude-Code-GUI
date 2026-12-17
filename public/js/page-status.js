@@ -1,8 +1,9 @@
-/** Page-wide status: the brand crab (busy / waiting) and the tab title with the count of sessions that need the user. */
+/** Page-wide status: the brand crab (busy / waiting), the perched Clawd on the composer (clawd/perch.js) and the tab title with the count of sessions that need the user. */
 import { state, activeSession } from './state.js';
 import { markSeen } from './sidebar/unread.js';
 import { notifyPreferences } from './notify.js';
 import { setCrabState } from './crab.js';
+import { syncPerch } from './clawd/perch.js';
 
 /**
  * Updates the brand crab and the tab title from all sessions.
@@ -15,6 +16,7 @@ export function renderPageStatus(brand) {
   brand.classList.toggle('waiting', waiting > 0);
   brand.classList.toggle('busy', busy);
   setCrabState(brand.querySelector('.crab'), waiting ? 'waiting' : busy ? 'writing' : 'idle');
+  syncPerch(activeSession()); // Clawd on the composer follows the open session
   // Sessions that need the user: waiting for an answer, or finished with an answer not seen yet.
   const attention = sessions.filter(item => item.pendingPermissions?.length || state.unread.has(item.id)).length;
   const count = notifyPreferences().title ? attention : 0;

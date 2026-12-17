@@ -10,7 +10,8 @@ let openMenu = null;
 function position(popover, anchor, placement) {
   const rect = anchor.getBoundingClientRect();
   const rtl = document.documentElement.dir === 'rtl';
-  if (placement === 'top') popover.style.bottom = `${innerHeight - rect.top + 6}px`;
+  // Above the anchor it never grows past the screen's top edge (the welcome page's composer sits mid-screen).
+  if (placement === 'top') Object.assign(popover.style, { bottom: `${innerHeight - rect.top + 6}px`, maxHeight: `min(420px, 60vh, ${Math.max(120, rect.top - 14)}px)` });
   else popover.style.top = `${rect.bottom + 6}px`;
   if (anchor.dataset.matchWidth) {
     popover.style.width = `${rect.width}px`;

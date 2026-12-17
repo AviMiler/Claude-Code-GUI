@@ -511,12 +511,12 @@ the right to run commands as that user.
   Bash-made changes are invisible to it (the Changes pane and the git panel cover those); its "כל השינויים" button opens the Changes pane
 - Per-turn stats: `turn-stats.js` builds the result meta line and tooltip from the result item; `thread.js` passes `{ toolCalls }` (`countToolCalls`, counted back to the last
   user item) to `appendItem` for result items. Tool calls are never stored; missing API time or cache fields fall back (speed from total time, cache 0). Frontend plus three fields in `translateResult`
-- Claude's crab (`public/js/crab.js`, it replaced the sun-shaped spark on 2026-10-27): `working-line.js` (used by `thread.js`) sets `data-state` on the
-  working line and, with `setCrabState`, on its crab (starting -> thinking/writing/tool/waiting -> done/error/stopped); `data-b` 1..3 is a random behavior of
-  that state, re-rolled on every change and every 5 s while the state loops; every change adds `.swap` (a squash-and-pop). The sidebar crab follows all
-  sessions (`page-status.js`: waiting / writing / idle), the welcome page has a large one (`chrome.js`), `public/icon.svg` is a separate copy for the tab.
-  All motion is CSS in `public/css/animations.css` (off with prefers-reduced-motion). `thread.js` moves the working line back to the end after each live
-  item, which restarts its animation (the crab branch's "insert new items above it" was lost in the merge)
+- Claude's crab (`public/js/crab.js`, it replaced the sun-shaped spark on 2026-10-27): every crab is still and plays one-shot moves (`crab-moves.js`).
+  `working-line.js` (used by `thread.js`) sets `data-state` on the working line (starting -> thinking/writing/tool/waiting -> done/error/stopped), which
+  colours its text; the line has no crab since 2026-12-17 (one crab while Claude works). The sidebar crab follows all
+  sessions (`page-status.js`: waiting / writing / idle), Clawd on the main composer (`public/js/clawd/perch.js`, kept in step by `page-status.js` `syncPerch`) plays one animation per status (`anims.js`: thinking, laptop, walking, waving, worry, cheer; sequenced by `director.js`, fed by `working-line.js` through `activity.js`) from generated frame tables (`clawd-player.js`; `dev/clawd-lottie.js` ports Desktop's, `dev/clawd-poses/` draws the others), `public/icon.svg` is a separate copy for the tab.
+  The working line's text motion is CSS in `public/css/animations.css` (off with prefers-reduced-motion); the crab's moves are inline transforms.
+  `thread.js` inserts new live items above the working line and never moves it (moving it restarts its text animation)
 - Unsupported control requests: HTTP 501, never logged (see Slash commands)
 - Notifications: `events.js` calls `notify.js` on turn end (SSE `status: idle`) and on a new `permission` request; `notify.js` reads the
   per-browser preferences (localStorage) and fires desktop / sound; `page-status.js` owns the tab title count and brand state. An archived session is skipped by `notify.js`, by the unread mark in `events.js` and by the count and brand in `page-status.js`. Frontend only

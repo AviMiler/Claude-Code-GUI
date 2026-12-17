@@ -44,7 +44,7 @@ export function createThread({ scroller, messages, onOpenGit }) {
   };
   /** The first live element (streaming thinking / text, then the working line) in the thread: new content goes above it. */
   const liveAnchor = (...elements) => elements.find(element => element?.parentElement === messages) || null;
-  /** The live elements and the working line are never moved (moving the line restarts the crab's animation). */
+  /** The live elements and the working line are never moved (moving the line restarts its text animation). */
   const place = (node, anchor = liveAnchor(working.node())) => messages.insertBefore(node, anchor);
   function dropLive(kind) {
     live[kind]?.remove();

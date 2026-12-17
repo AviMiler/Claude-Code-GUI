@@ -3,6 +3,25 @@
 ## 2026-12-17 (recent folders survive a restart)
 - Fixed: the welcome page's recent project folders were kept in the browser's `localStorage` and were lost when the app window/profile or port changed. They are now saved in `data/recent-folders.json` (`lib/recent-folders.js`, `GET/PUT /api/recent-folders`) and loaded with the state; a list an older version kept in the browser is moved to the server once. Code `public/js/state.js`, `public/js/sync/load-state.js`. Test `test/recent-folders.test.js`. Not browser-checked.
 
+## 2026-12-17 (Clawd acts out the status)
+- Added: Clawd on the composer changes animation with the session status: thinking (looks up, dots and "?"), writing (laptop), tool (Desktop's walking), waiting for approval (wave and "!"), stalled (worried tremble, sweat drop), a cheer when a turn ends well and a worried shake when it fails. A status change finishes the loop and returns to the rest pose first; a short flicker is ignored. Reduced motion shows one still pose per status.
+- Changed: the perch no longer jumps when Claude waits (the wave replaces it); `dev/clawd-lottie.js` takes `NAME:REF` for files whose rest pose is not frame 0.
+- Suite 642 of 642 (8 new in `test/clawd-frames.test.js`); checked live on the fake CLI in headless Chrome, light and dark.
+
+## 2026-12-17 (one crab while working)
+- Removed: the crab on the working line under a running turn; Clawd on the composer is the only crab while Claude works (the sidebar crab stays). Its looping state behaviors and their CSS are gone; the line's text, colors and timer are unchanged.
+
+## 2026-12-17 (Clawd from Claude Desktop, RTL fixes)
+- Added: Clawd perched on the composer with Desktop's own animations (laptop while a turn runs, stretch and snooze when idle), ported frame for frame from Desktop's Lottie files (`public/js/clawd/`, `dev/clawd-lottie.js`, `public/css/clawd.css`); the welcome page's large crab removed; the crab sprite and tab icon take Desktop's proportions.
+- Fixed: an empty composer and the empty sidebar search showed their Hebrew placeholder left to right; ".claude" in the recent folder chips showed as "claude.".
+- Suite 634 of 634 (4 new in `test/clawd-frames.test.js`); frames compared with Desktop's JSON rendering; RTL checked by script in headless Chrome.
+
+## 2026-12-17 (welcome page like Desktop)
+- Changed: greeting and composer in the middle of the welcome page, folder / worktree / chat / recent folders in one quiet row under the composer; the command buttons removed (type "/"). The "/" menu above a mid-screen composer no longer runs off the top. Code `public/js/chrome.js`, `app.js`, `popover.js`, new `public/css/welcome.css`. Suite 630 of 630; checked by script and screenshots in headless Chrome (1900x860 at 125%, 1100x560, light and dark).
+
+## 2026-12-17 (UI restyle toward Claude Desktop)
+- Changed: neutral Desktop palette in `tokens.css` (light and dark) and two last-loaded override files, `public/css/desktop-theme.css` (shell) and `public/css/desktop-chat.css` (conversation): search as a sidebar row, white user card, code blocks without a header bar, gray tool / thinking rows with a chevron, quieter composer chips and hints, serif welcome greeting. CSS only. Suite 630 of 630; checked on headless Chrome screenshots (welcome + conversation, light + dark, wide + narrow).
+
 ## 2026-12-15 (browser extension: second pass, bugs and hardening)
 - Fixed: each window's panel follows ITS window's active tab (`chrome.windows.getCurrent`), not the last focused window; a right-click ask goes only to the panel of the window it came from, is taken only once the GUI is ready (it was lost while the frame loaded) and is dropped after 2 minutes.
 - Fixed: the bar's skill and selection choices were reset to the rules' defaults by every 2-second reading (a new selection re-ticked a skill the user had unticked); now only another page or other offered skills reset them.

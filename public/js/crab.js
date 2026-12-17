@@ -1,29 +1,20 @@
 /**
- * Claude's crab mascot. `data-state` says what Claude is doing, `data-b` (1..3) which of that state's three behaviors
- * plays; the behavior is re-rolled at random on every state change and every few seconds while a state loops.
- * Every change plays a short squash-and-pop (class .swap) so the switch reads as a move, not a cut.
- * All motion is CSS in css/animations.css.
+ * Claude's crab mascot (the sidebar brand and the still sprite of Clawd on the composer, clawd/perch.js). It stands still
+ * and plays one move from crab-moves.js on a click, when Claude starts waiting for the user (jump) or finishes (celebrate),
+ * through inline transforms frame by frame (css/animations.css holds the static part styles). The shape is Claude Desktop's Clawd rest pose (clawd/clawd-laptop.js frame 0) at
+ * 1.5 units per Clawd pixel: a 8 x 6 body, 2 x 2 arms at mid height, four 1-pixel legs, 1-pixel eyes.
  */
 import { MOVES, CLICK_MOVES, STEP_MS } from './crab-moves.js';
-
-const BEHAVIORS = 3;
-const REROLL_MS = 5000;
-const ONE_SHOT = new Set(['done', 'error', 'stopped']);
 
 const SVG = '<svg viewBox="0 0 18 12" shape-rendering="crispEdges" fill="currentColor">'
   + '<rect class="c-shadow" x="3" y="11.6" width="12" height="1"/>'
   + '<g class="c-all"><g class="c-body"><rect x="3" y="0" width="12" height="9"/>'
   + '<rect class="c-arm c-arm-l" x="0" y="3" width="3" height="3"/><rect class="c-arm c-arm-r" x="15" y="3" width="3" height="3"/>'
-  + '<g class="c-eyes" fill="#1f1f1f"><rect x="5" y="1" width="1" height="2"/><rect x="12" y="1" width="1" height="2"/></g></g>'
-  + '<rect class="c-leg c-leg-a c-ll" x="3" y="9" width="1" height="3"/><rect class="c-leg c-leg-b c-ll" x="6" y="9" width="1" height="3"/>'
-  + '<rect class="c-leg c-leg-b c-lr" x="11" y="9" width="1" height="3"/><rect class="c-leg c-leg-a c-lr" x="14" y="9" width="1" height="3"/></g>'
+  + '<g class="c-eyes" fill="#000"><rect x="4.5" y="1.5" width="1.5" height="1.5"/><rect x="12" y="1.5" width="1.5" height="1.5"/></g></g>'
+  + '<rect class="c-leg c-leg-a c-ll" x="3" y="9" width="1.5" height="3"/><rect class="c-leg c-leg-b c-ll" x="6" y="9" width="1.5" height="3"/>'
+  + '<rect class="c-leg c-leg-b c-lr" x="10.5" y="9" width="1.5" height="3"/><rect class="c-leg c-leg-a c-lr" x="13.5" y="9" width="1.5" height="3"/></g>'
   + '<g class="c-poof"><rect class="pd" x="-2" y="10" width="1" height="1"/><rect class="pd" x="19" y="10" width="1" height="1"/>'
-  + '<rect class="pw" x="-3.5" y="10.5" width="2" height="1"/><rect class="pw" x="19.5" y="10.5" width="2" height="1"/></g>'
-  + '<g class="c-x c-dots"><rect x="13" y="-1.5" width="1" height="1"/><rect x="15" y="-3" width="1" height="1"/><rect x="17" y="-4.5" width="1" height="1"/></g>'
-  + '<g class="c-x c-bang"><rect x="16" y="-6" width="1" height="3"/><rect x="16" y="-2" width="1" height="1"/></g>'
-  + '<g class="c-x c-q"><rect x="15" y="-6" width="3" height="1"/><rect x="17" y="-5" width="1" height="1"/><rect x="16" y="-4" width="1" height="1"/><rect x="16" y="-2" width="1" height="1"/></g>'
-  + '<g class="c-x c-sparks"><rect x="-2" y="-1" width="1" height="1"/><rect x="19" y="-2" width="1" height="1"/><rect x="8" y="-4" width="1" height="1"/></g>'
-  + '<g class="c-x c-sweat"><rect x="16" y="1" width="1" height="2"/></g></svg>';
+  + '<rect class="pw" x="-3.5" y="10.5" width="2" height="1"/><rect class="pw" x="19.5" y="10.5" width="2" height="1"/></g></svg>';
 
 const UNIT = 2;   // svg units per Clawd column
 const ROW_UNIT = 1.2;
@@ -90,24 +81,14 @@ function play(node, name) {
   tick();
 }
 
-function playRandom(node) {
+/** Plays one of the moves a click picks (a still crab only). @param {Element} node */
+export function playRandom(node) {
   play(node, CLICK_MOVES[Math.floor(Math.random() * CLICK_MOVES.length)]);
 }
 
-function roll(node) {
-  const before = Number(node.dataset.b) || 0;
-  let next;
-  do next = 1 + Math.floor(Math.random() * BEHAVIORS); while (next === before);
-  node.dataset.b = next;
-  node.classList.remove('swap');
-  void node.offsetWidth; // restarts the swap animation when it is still on from the previous change
-  node.classList.add('swap');
-}
-
 /**
- * @param {string} [className] Extra class names. `still`: the crab stands motionless (like Clawd in Claude Code) and only
- *   plays one move from crab-moves.js when clicked, when Claude asks for the user (jump) or finishes a turn (celebrate).
- * @returns {HTMLSpanElement} A crab in the idle state; a click picks another idle behavior (or plays a move if still).
+ * @param {string} [className] Extra class names (the callers pass `still`: every crab stands still now).
+ * @returns {HTMLSpanElement} A still crab; a click plays a random move.
  * @example row.append(crab('still'))
  */
 export function crab(className = '') {
@@ -115,31 +96,15 @@ export function crab(className = '') {
   span.className = `icon crab ${className}`.trim();
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = SVG;
-  if (span.classList.contains('still')) {
-    span.addEventListener('click', () => playRandom(span));
-    return span;
-  }
-  span.dataset.state = 'idle';
-  roll(span);
-  span.addEventListener('click', () => roll(span));
+  span.addEventListener('click', () => playRandom(span));
   return span;
 }
 
-/** @param {Element|null|undefined} node A crab. @param {string} state idle|starting|thinking|writing|tool|waiting|done|error|stopped */
+/** @param {Element|null|undefined} node A crab. @param {string} state idle|writing|waiting: a jump when waiting starts, a celebration after writing */
 export function setCrabState(node, state) {
   if (!node) return;
-  if (node.classList.contains('still')) {
-    const prev = node._st;
-    node._st = state;
-    if (state === 'waiting' && prev !== 'waiting') play(node, 'jump');
-    else if (prev === 'writing' && state === 'idle') play(node, 'celebrate');
-    return;
-  }
-  if (node.dataset.state === state) return;
-  node.dataset.state = state;
-  roll(node);
+  const prev = node._st;
+  node._st = state;
+  if (state === 'waiting' && prev !== 'waiting') play(node, 'jump');
+  else if (prev === 'writing' && state === 'idle') play(node, 'celebrate');
 }
-
-setInterval(() => {
-  for (const node of document.querySelectorAll('.crab:not(.still)')) if (!ONE_SHOT.has(node.dataset.state)) roll(node);
-}, REROLL_MS);
