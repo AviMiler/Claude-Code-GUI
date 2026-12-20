@@ -41,6 +41,32 @@ describe('kinds', () => {
   });
 });
 
+describe('running-now filter', () => {
+  const tasks = [task('1', 'running', 1, 'local_agent'), task('2', 'completed', 2, 'local_agent'), task('3', 'running', 3, 'local_bash'), task('4', 'failed', 4, 'local_bash')];
+  test('runningOnly keeps only running tasks and combines with the kind (AND)', async () => {
+    const { filterTasks } = await list();
+    assert.deepEqual(filterTasks(tasks, 'all', true).map(item => item.id), ['1', '3']);
+    assert.deepEqual(filterTasks(tasks, 'agent', true).map(item => item.id), ['1']);
+    assert.deepEqual(filterTasks(tasks, 'other', true), []);
+    assert.equal(filterTasks(tasks, 'all').length, 4);
+  });
+  test('kindCounts counts only the running ones when asked', async () => {
+    const { kindCounts } = await list();
+    assert.deepEqual(kindCounts(tasks, true), { all: 2, agent: 1, command: 1, other: 0 });
+    assert.deepEqual(kindCounts(tasks), { all: 4, agent: 2, command: 2, other: 0 });
+  });
+});
+
+describe('capRunning', () => {
+  const many = Array.from({ length: 8 }, (_, index) => task(String(index), 'running', index));
+  test('the first 5 and how many are hidden; showAll gives every task', async () => {
+    const { capRunning } = await list();
+    assert.deepEqual([capRunning(many, false).shown.length, capRunning(many, false).hidden], [5, 3]);
+    assert.deepEqual([capRunning(many, true).shown.length, capRunning(many, true).hidden], [8, 0]);
+    assert.equal(capRunning(many.slice(0, 3), false).hidden, 0);
+  });
+});
+
 describe('collectActivity', () => {
   const items = [
     { kind: 'text', text: 'main', parent: null },

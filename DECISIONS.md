@@ -620,3 +620,8 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 ## [2026-12-20] The subagent activity block is labelled "פעולות"
 **Decision:** The collapsible block of a subagent task is renamed from "מה הסוכן עשה" to "פעולות" (summary "פעולות (N קריאות כלים)", suffix and earlier-calls note unchanged). Label only; spec.md, AGENT_CONTEXT.md and the code were updated, the 2026-12-20 entry above is left as history.
 **Why:** The user found the old label disliked; the user gave the new name.
+
+## [2026-12-20] Background tasks: collapsible cards, "running now" filter, all running tasks in the rail card
+**Decision:** (1) Every task card (pane) / row (panel) collapses to one compact row (status, title, chevron) and expands again; "כיווץ הכול / הרחבת הכול" for the shown tasks; the state is in memory per "session|task" (`tasks/task-collapse.js`), shared by panel and pane, survives redraws, not a reload. (2) The only cap on running tasks was the rail card "משימות רקע" in the session details pane (first 5): it now has "+N נוספות" / "הצגת פחות". (3) A "רצות עכשיו (N)" toggle in the filter row, saved in localStorage `claude-gui.tasks-running-only`, combined with the kind filter (AND); the kind counts follow it; the empty text says "אין משימות שרצות עכשיו מהסוג שנבחר.".
+**Overrides** the earlier decision above ("no active-only toggle"): the user asked for it.
+**Why:** User request. Collapse applies to every task kind, not only subagents (one shared code path). Not checked in a real browser.

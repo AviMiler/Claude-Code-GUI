@@ -23,14 +23,24 @@ export function orderTasks(tasks) {
   return [...tasks].sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || (b.startedAt || 0) - (a.startedAt || 0));
 }
 
-/** @param {object[]} tasks @param {string} kind a key of KINDS @returns {object[]} */
-export function filterTasks(tasks, kind) {
-  return kind === 'all' || !KINDS[kind] ? tasks : tasks.filter(task => kindOf(task) === kind);
+/**
+ * Both filters together (AND): the kind and, when asked, only the tasks that run now.
+ * @param {object[]} tasks @param {string} kind a key of KINDS @param {boolean} [runningOnly] @returns {object[]}
+ */
+export function filterTasks(tasks, kind, runningOnly = false) {
+  const pool = runningOnly ? tasks.filter(isActive) : tasks;
+  return kind === 'all' || !KINDS[kind] ? pool : pool.filter(task => kindOf(task) === kind);
 }
 
-/** @returns {Record<string, number>} how many tasks each kind has (all included) */
-export function kindCounts(tasks) {
-  const counts = { all: tasks.length, agent: 0, command: 0, other: 0 };
-  tasks.forEach(task => { counts[kindOf(task)] += 1; });
+/** @param {object[]} tasks @param {boolean} [runningOnly] count only the running ones @returns {Record<string, number>} how many tasks each kind has (all included) */
+export function kindCounts(tasks, runningOnly = false) {
+  const pool = runningOnly ? tasks.filter(isActive) : tasks;
+  const counts = { all: pool.length, agent: 0, command: 0, other: 0 };
+  pool.forEach(task => { counts[kindOf(task)] += 1; });
   return counts;
+}
+
+/** @param {object[]} running @param {boolean} showAll @param {number} [cap] @returns {{shown:object[], hidden:number}} the rail card's short list: the first `cap`, or all */
+export function capRunning(running, showAll, cap = 5) {
+  return showAll ? { shown: running, hidden: 0 } : { shown: running.slice(0, cap), hidden: Math.max(0, running.length - cap) };
 }

@@ -15,6 +15,7 @@ import { createSessionFetch } from './session-fetch.js';
 import { projectFolder } from '../worktree/project-folder.js';
 import { isChat, CHAT_LABEL } from '../chat/chat-session.js';
 import { toolLimitRows } from '../tool-limits/details-rows.js';
+import { capRunning } from '../tasks/task-list.js';
 
 // The git summary of the shown session, fetched again when a turn starts or ends, or another session is shown.
 const summaries = createSessionFetch(id => api.gitSummary(id), error => ({ isRepo: false, error: error.message }));
@@ -62,11 +63,15 @@ function changesCard(summary, openPane, onRefresh) {
   h('div', { class: 'detail-row detail-muted' }, h('span', null, files), refresh));
 }
 
-function tasksCard(session, openPane) {
+/** The Tasks card lists the first 5 running tasks; "+N נוספות" shows all of them (and "הצגת פחות" goes back). @param {boolean} showAll @param {()=>void} onToggleAll */
+function tasksCard(session, openPane, showAll, onToggleAll) {
   const running = (session.tasks || []).filter(task => task.status === 'running');
+  const { shown, hidden } = capRunning(running, showAll);
+  const more = hidden > 0 || (showAll && running.length > 5)
+    ? h('button', { type: 'button', class: 'detail-more', onClick: onToggleAll }, showAll ? 'הצגת פחות' : `+${hidden} נוספות`) : null;
   return card({ title: 'משימות רקע', iconName: 'list', value: running.length ? String(running.length) : '', onClick: () => openPane('tasks') },
-    running.length ? h('ul', { class: 'detail-list' }, running.slice(0, 5).map(task => h('li', { dir: 'auto' }, icon('loader', 'spinning'), task.description || task.id)))
-      : h('p', { class: 'detail-muted' }, 'אין משימות שרצות עכשיו.'));
+    running.length ? h('ul', { class: 'detail-list' }, shown.map(task => h('li', { dir: 'auto' }, icon('loader', 'spinning'), task.description || task.id)))
+      : h('p', { class: 'detail-muted' }, 'אין משימות שרצות עכשיו.'), more);
 }
 
 /**
@@ -76,6 +81,7 @@ function tasksCard(session, openPane) {
  */
 export function createDetailsPane({ openPane, modelLabel, rerender }) {
   let contextOpen = false;
+  let tasksAll = false; // the Tasks card shows every running task, not only the first 5
   let contextBox = null;
   let contextFor = null;
   let contextNote; // undefined while the rail's reading is on its way; then why there is no CLI breakdown (or null)
@@ -106,7 +112,7 @@ export function createDetailsPane({ openPane, modelLabel, rerender }) {
       body.replaceChildren(h('div', { class: 'detail-cards' },
         environmentCard(session, summary, modelLabel),
         changesCard(summary, openPane, () => summaries.get(session, rerender, true)),
-        tasksCard(session, openPane),
+        tasksCard(session, openPane, tasksAll, () => { tasksAll = !tasksAll; rerender(); }),
         contextCard(session)));
     },
   };

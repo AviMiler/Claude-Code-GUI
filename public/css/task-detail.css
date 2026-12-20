@@ -21,3 +21,14 @@
 .subagent-work .work-more { margin-top: 4px; }
 .subagent-work .work-text { max-height: 120px; overflow: auto; margin-top: 4px; padding: 4px 6px; border-radius: 6px; background: var(--surface-2); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .task-filter { margin: 4px 0 8px; }
+.task-filter-bar { display: grid; gap: 4px; margin: 4px 0 8px; }
+.task-filter-bar .task-filter { margin: 0; }
+.task-filter-extra { display: flex; flex-wrap: wrap; gap: 6px; }
+.task-running-toggle, .task-collapse-all, .detail-more { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.task-running-toggle.on { background: var(--surface-2); border-color: var(--accent); color: var(--text); }
+.detail-more { margin: 0 12px 8px; }
+.task-compact { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.task-compact .task-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.task-head .task-toggle { margin-inline-start: auto; }
+.task-toggle .icon { width: 14px; height: 14px; transition: transform 0.15s; }
+.task-toggle.closed .icon { transform: rotate(90deg); }

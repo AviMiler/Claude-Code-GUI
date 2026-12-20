@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (background tasks: collapse, running-now filter, all running in the rail)
+- Added: a task card/row collapses to one line (and "כיווץ הכול" / "הרחבת הכול"); a "רצות עכשיו (N)" filter combined with the kind filter (localStorage `claude-gui.tasks-running-only`); the rail's Tasks card shows "+N נוספות" beyond 5 running tasks. Frontend only: `tasks/task-collapse.js` (new), `task-filter.js`, `task-list.js` (`filterTasks`/`kindCounts` take `runningOnly`, `capRunning`), `tasks-pane.js`, `panels/panel-tasks.js`, `panes/pane-details.js`, `css/task-detail.css`.
+- Suite 656 (654 pass, 2 skipped; 3 new in `test/task-list.test.js`); syntax-checked only, NOT checked in a real browser.
+
 ## 2026-12-20 (background tasks: running first, filter, agent work)
 - Added: the /tasks panel and the Background tasks pane list running tasks first and have a kind filter (all / agents / commands / other, remembered); a subagent shows what it did (latest tool calls and text) in a collapsible block. Frontend only (`public/js/tasks/task-list.js`, `task-filter.js`, `subagent-activity.js`, `subagent-work.js`).
 - Suite 653 (651 pass, 2 skipped; 19 new in `test/task-list.test.js`); modules loaded and rendered with a DOM stub, NOT checked in a real browser.

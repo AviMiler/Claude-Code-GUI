@@ -6,7 +6,8 @@ import { STATUS, TYPE_LABELS, duration } from '../tasks/task-format.js';
 import { readTaskOutput, stopTask } from '../tasks/task-actions.js';
 import { isSubagent, subagentDetail } from '../tasks/subagent-detail.js';
 import { isActive, orderTasks, filterTasks, kindCounts } from '../tasks/task-list.js';
-import { savedKind, taskFilter } from '../tasks/task-filter.js';
+import { savedKind, savedRunningOnly, taskFilter } from '../tasks/task-filter.js';
+import { isCollapsed, collapseToggle, collapseAllButton } from '../tasks/task-collapse.js';
 
 /**
  * @param {HTMLElement} body
@@ -19,6 +20,7 @@ export function renderTasksPanel(body, context) {
   const outputs = new Map(); // task id -> output node (kept across redraws)
   const holder = h('div');
   let kind = savedKind(); // the task-kind filter (task-filter.js)
+  let runningOnly = savedRunningOnly(); // the "running now" filter, combined with the kind
 
   const control = (subtype, payload) => context.api.control(context.scope, subtype, payload);
 
@@ -35,6 +37,8 @@ export function renderTasksPanel(body, context) {
       !isSubagent(task) && task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null, // a subagent's tokens are shown by its context line
       task.usage?.toolUses ? `${task.usage.toolUses} קריאות כלים` : null,
       task.lastTool && task.status === 'running' ? `כלי אחרון: ${task.lastTool}` : null].filter(Boolean).join(' · ');
+    const toggle = collapseToggle(`${sessionId}|${task.id}`, draw);
+    if (isCollapsed(`${sessionId}|${task.id}`)) return row({ title: h('span', { dir: 'auto' }, task.description || task.agent || task.id), badges: [badge(label, tone)], actions: [toggle] }); // one compact row
     const toggleOutput = () => {
       if (open.delete(task.id)) return draw();
       open.add(task.id);
@@ -47,6 +51,7 @@ export function renderTasksPanel(body, context) {
       sub: h('span', null, facts, task.summary ? h('div', { dir: 'auto' }, task.summary) : null,
         isSubagent(task) ? subagentDetail(task, context.liveSession()?.items) : null),
       actions: [
+        toggle,
         button(open.has(task.id) ? 'הסתרת פלט' : 'פלט', toggleOutput, { iconName: 'terminal' }),
         open.has(task.id) ? button('רענון', () => loadOutput(task), { iconName: 'refresh', title: 'קריאה מחדש של סוף הפלט' }) : null,
         task.status === 'running' ? button('עצירה', () => stopTask(control, task, context.toast), { variant: 'danger', iconName: 'stop' }) : null,
@@ -58,12 +63,13 @@ export function renderTasksPanel(body, context) {
   function draw() {
     const tasks = context.liveSession()?.id === sessionId ? context.liveSession().tasks || [] : [];
     const running = tasks.filter(isActive).length;
-    const shown = orderTasks(filterTasks(tasks, kind));
+    const shown = orderTasks(filterTasks(tasks, kind, runningOnly));
     holder.replaceChildren(
       h('p', { class: 'lead' }, running ? `${running} רצות עכשיו · ` : '', `${tasks.length} בסך הכול בסשן הזה (עד ש-Claude Code נסגר). הרצות מוצגות ראשונות.`),
-      tasks.length ? taskFilter(kind, kindCounts(tasks), picked => { kind = picked; draw(); }) : null,
+      tasks.length ? taskFilter({ kind, counts: kindCounts(tasks, runningOnly), runningOnly, runningCount: running,
+        extra: [collapseAllButton(shown.map(task => `${sessionId}|${task.id}`), draw)], onChange: next => { ({ kind, runningOnly } = next); draw(); } }) : null,
       shown.length ? list(shown.map(taskRow))
-        : empty(tasks.length ? 'אין משימות מהסוג שנבחר.' : 'אין משימות רקע. כש-Claude מריץ פקודה ארוכה ברקע או סוכן משנה, היא תופיע כאן.'));
+        : empty(tasks.length ? (runningOnly ? 'אין משימות שרצות עכשיו מהסוג שנבחר.' : 'אין משימות מהסוג שנבחר.') : 'אין משימות רקע. כש-Claude מריץ פקודה ארוכה ברקע או סוכן משנה, היא תופיע כאן.'));
   }
 
   // Redraw on task events while this panel is on screen; stop listening once it is gone.
