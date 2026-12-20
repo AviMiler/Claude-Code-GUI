@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (background tasks: running first, filter, agent work)
+- Added: the /tasks panel and the Background tasks pane list running tasks first and have a kind filter (all / agents / commands / other, remembered); a subagent shows what it did (latest tool calls and text) in a collapsible block. Frontend only (`public/js/tasks/task-list.js`, `task-filter.js`, `subagent-activity.js`, `subagent-work.js`).
+- Suite 653 (651 pass, 2 skipped; 19 new in `test/task-list.test.js`); modules loaded and rendered with a DOM stub, NOT checked in a real browser.
+
 ## 2026-12-17 (recent folders survive a restart)
 - Fixed: the welcome page's recent project folders were kept in the browser's `localStorage` and were lost when the app window/profile or port changed. They are now saved in `data/recent-folders.json` (`lib/recent-folders.js`, `GET/PUT /api/recent-folders`) and loaded with the state; a list an older version kept in the browser is moved to the server once. Code `public/js/state.js`, `public/js/sync/load-state.js`. Test `test/recent-folders.test.js`. Not browser-checked.
 

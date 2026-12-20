@@ -1,6 +1,6 @@
 /**
- * Background tasks pane (Claude Code Desktop): the session's shell commands and subagents that run beside the chat, with
- * status, the output tail of a command and a stop button. The same data and control requests as the /tasks panel, kept
+ * Background tasks pane (Claude Code Desktop): the session's shell commands and subagents that run beside the chat (running
+ * first, a kind filter, what a subagent did), with status, the output tail of a command and a stop button. The same data and control requests as the /tasks panel, kept
  * on screen. The tasks arrive with the session (task events redraw the panes); the output is read on request, and again
  * when a running task changes (at most every two seconds), because the CLI offers a tail, not a stream.
  */
@@ -11,6 +11,8 @@ import { toast } from '../ui.js';
 import { STATUS, TYPE_LABELS, duration } from './task-format.js';
 import { readTaskOutput, stopTask } from './task-actions.js';
 import { isSubagent, subagentDetail } from './subagent-detail.js';
+import { isActive, orderTasks, filterTasks, kindCounts } from './task-list.js';
+import { savedKind, taskFilter } from './task-filter.js';
 
 const REFRESH_MS = 2000;
 
@@ -21,6 +23,7 @@ const signature = task => `${task.status}|${task.usage?.toolUses ?? ''}|${task.l
 export function createTasksPane({ rerender }) {
   const shown = new Set(); // "session|task" whose output is open
   const outputs = new Map(); // "session|task" -> { text, at, signature }
+  let kind = savedKind(); // the task-kind filter (task-filter.js)
 
   function load(sessionId, task) {
     const key = `${sessionId}|${task.id}`;
@@ -47,7 +50,7 @@ export function createTasksPane({ rerender }) {
         task.agent && h('span', { class: 'badge' }, task.agent)),
       h('div', { class: 'task-title', dir: 'auto' }, task.description || task.agent || task.id),
       h('div', { class: 'task-facts' }, facts),
-      isSubagent(task) && subagentDetail(task),
+      isSubagent(task) && subagentDetail(task, session.items),
       task.summary && h('div', { class: 'task-summary', dir: 'auto' }, task.summary),
       h('div', { class: 'task-actions' },
         h('button', { type: 'button', class: 'btn small', onClick: () => { if (!shown.delete(key)) { shown.add(key); load(session.id, task); } rerender(); } }, icon('terminal'), open ? 'הסתרת פלט' : 'פלט'),
@@ -59,10 +62,13 @@ export function createTasksPane({ rerender }) {
   return {
     id: 'tasks', title: 'משימות רקע', icon: 'list',
     render(body, session) {
-      const tasks = [...(session.tasks || [])].sort((a, b) => b.startedAt - a.startedAt);
-      const running = tasks.filter(task => task.status === 'running').length;
+      const tasks = session.tasks || [];
+      const running = tasks.filter(isActive).length;
+      const shown = orderTasks(filterTasks(tasks, kind)); // running first, then finished; newest first in each
       body.replaceChildren(...(tasks.length
-        ? [h('p', { class: 'detail-muted' }, running ? `${running} רצות עכשיו · ` : '', `${tasks.length} בסך הכול בסשן הזה`), ...tasks.map(task => card(session, task))]
+        ? [h('p', { class: 'detail-muted' }, running ? `${running} רצות עכשיו · ` : '', `${tasks.length} בסך הכול בסשן הזה`),
+          taskFilter(kind, kindCounts(tasks), picked => { kind = picked; rerender(); }),
+          ...(shown.length ? shown.map(task => card(session, task)) : [h('p', { class: 'detail-muted' }, 'אין משימות מהסוג שנבחר.')])]
         : [h('p', { class: 'detail-muted' }, 'אין משימות רקע. כש-Claude מריץ פקודה ארוכה ברקע או סוכן משנה, היא תופיע כאן.')]));
     },
   };

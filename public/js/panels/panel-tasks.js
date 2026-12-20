@@ -1,10 +1,12 @@
-/** /tasks: background tasks of the session (shell commands, subagents, Monitor) — live status, output tail, stop. */
+/** /tasks: background tasks of the session (shell commands, subagents, Monitor) — running first, kind filter, live status, output tail, stop. */
 import { h, timeAgo, formatTokens } from '../dom.js';
 import { section, row, list, empty, badge, button } from './kit.js';
 import { TASKS_EVENT } from '../events.js';
 import { STATUS, TYPE_LABELS, duration } from '../tasks/task-format.js';
 import { readTaskOutput, stopTask } from '../tasks/task-actions.js';
 import { isSubagent, subagentDetail } from '../tasks/subagent-detail.js';
+import { isActive, orderTasks, filterTasks, kindCounts } from '../tasks/task-list.js';
+import { savedKind, taskFilter } from '../tasks/task-filter.js';
 
 /**
  * @param {HTMLElement} body
@@ -16,6 +18,7 @@ export function renderTasksPanel(body, context) {
   const open = new Set(); // task ids whose output is shown
   const outputs = new Map(); // task id -> output node (kept across redraws)
   const holder = h('div');
+  let kind = savedKind(); // the task-kind filter (task-filter.js)
 
   const control = (subtype, payload) => context.api.control(context.scope, subtype, payload);
 
@@ -42,7 +45,7 @@ export function renderTasksPanel(body, context) {
       title: h('span', { dir: 'auto' }, task.description || task.agent || task.id),
       badges: [badge(label, tone), TYPE_LABELS[task.type] ? badge(TYPE_LABELS[task.type]) : null, task.agent ? badge(task.agent) : null].filter(Boolean),
       sub: h('span', null, facts, task.summary ? h('div', { dir: 'auto' }, task.summary) : null,
-        isSubagent(task) ? subagentDetail(task) : null),
+        isSubagent(task) ? subagentDetail(task, context.liveSession()?.items) : null),
       actions: [
         button(open.has(task.id) ? 'הסתרת פלט' : 'פלט', toggleOutput, { iconName: 'terminal' }),
         open.has(task.id) ? button('רענון', () => loadOutput(task), { iconName: 'refresh', title: 'קריאה מחדש של סוף הפלט' }) : null,
@@ -54,10 +57,13 @@ export function renderTasksPanel(body, context) {
 
   function draw() {
     const tasks = context.liveSession()?.id === sessionId ? context.liveSession().tasks || [] : [];
-    const running = tasks.filter(task => task.status === 'running').length;
+    const running = tasks.filter(isActive).length;
+    const shown = orderTasks(filterTasks(tasks, kind));
     holder.replaceChildren(
-      h('p', { class: 'lead' }, running ? `${running} רצות עכשיו · ` : '', `${tasks.length} בסך הכול בסשן הזה (עד ש-Claude Code נסגר).`),
-      tasks.length ? list(tasks.map(taskRow)) : empty('אין משימות רקע. כש-Claude מריץ פקודה ארוכה ברקע או סוכן משנה, היא תופיע כאן.'));
+      h('p', { class: 'lead' }, running ? `${running} רצות עכשיו · ` : '', `${tasks.length} בסך הכול בסשן הזה (עד ש-Claude Code נסגר). הרצות מוצגות ראשונות.`),
+      tasks.length ? taskFilter(kind, kindCounts(tasks), picked => { kind = picked; draw(); }) : null,
+      shown.length ? list(shown.map(taskRow))
+        : empty(tasks.length ? 'אין משימות מהסוג שנבחר.' : 'אין משימות רקע. כש-Claude מריץ פקודה ארוכה ברקע או סוכן משנה, היא תופיע כאן.'));
   }
 
   // Redraw on task events while this panel is on screen; stop listening once it is gone.

@@ -611,3 +611,8 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 **Decision:** `thread.show` for the session already shown restores open/closed state and an anchored scroll position (`transcript/keep-view.js`); only a switch or a near-bottom user goes to the end.
 **Alternatives considered:** Diffing the history against the DOM and appending only new items.
 **Why:** The server rebuilds the history after each turn (`history` event), so a full redraw is by design; restoring state is smaller and safer than a diff, and the user reported rows collapsing and jumping.
+
+## [2026-12-20] Background tasks: running first, kind filter, what a subagent did
+**Decision:** The /tasks panel and the pane list running tasks first (newest first inside each group), have a kind filter (all / agents / commands / other, saved in localStorage `claude-gui.tasks-filter`), and a subagent shows a collapsible "מה הסוכן עשה" block (latest 8 tool calls and latest text) built in the browser from the session items whose `parent` is the task's `toolUseId`. New modules `tasks/task-list.js`, `task-filter.js`, `subagent-activity.js`, `subagent-work.js`.
+**Alternatives considered:** Tracking tool calls per task on the server (grows the rebroadcast task list on every event); an "active only" toggle (running-first already puts them on top).
+**Why:** The CLI is the source of truth and the items already hold the subagent's steps; no new server data. Decided from the request's reading without a question: "detailed" = tool activity and latest text. Not verified in a real browser with a background subagent.

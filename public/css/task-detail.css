@@ -10,3 +10,14 @@
 .subagent-bar-fill[data-level="over"] { background: var(--danger); }
 .subagent-prompt summary { cursor: pointer; }
 .subagent-prompt pre { max-height: 160px; overflow: auto; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--text); }
+
+/* What a subagent did (public/js/tasks/subagent-work.js) and the kind filter of the tasks list (task-filter.js). */
+.subagent-work summary { cursor: pointer; }
+.subagent-work ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.subagent-work li { overflow-wrap: anywhere; color: var(--text); }
+.subagent-work .work-running { color: var(--muted); }
+.subagent-work .work-error { color: var(--danger); }
+.subagent-work .work-mark { display: inline-block; width: 1em; text-align: center; }
+.subagent-work .work-more { margin-top: 4px; }
+.subagent-work .work-text { max-height: 120px; overflow: auto; margin-top: 4px; padding: 4px 6px; border-radius: 6px; background: var(--surface-2); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-filter { margin: 4px 0 8px; }
