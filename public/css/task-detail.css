@@ -37,6 +37,7 @@
 .task-toggle.closed .icon { transform: rotate(90deg); }
 
 /* "הצגת תמלול" of a subagent (tasks/transcript-dialog.js): reuses the file viewer's dialog look. */
+.subagent-transcript .transcript-live[hidden] { display: none; }
 .subagent-transcript .transcript-title { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
 .subagent-transcript .transcript-body { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 6px; padding: 12px 16px; }
 .subagent-transcript .transcript-body .tool-children { margin-inline-start: 14px; }

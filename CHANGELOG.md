@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (transcript modal updates live)
+- Changed: the "הצגת תמלול" modal follows a running subagent (was a snapshot): re-read on `tasks` events (1 s throttle) and a 4 s safety timer, a last read when the task ends, append-only redraw keeping scroll and open rows, "חי" mark while running; `טוען…` only on the first read. Server: parsed items cached by the subagent files' mtime + size. New: `public/js/tasks/transcript-live.js`, `transcript-live-logic.js`, `transcript-draw.js`, `lib/transcripts/stamp-cache.js`.
+- Suite 674 (672 pass, 2 skipped; 11 new in `test/transcript-live.test.js`). Syntax / unit checked only, NOT checked in a real browser.
+
 ## 2026-12-20 (subagent transcript: the full conversation from the CLI's file)
 - Fixed: "הצגת תמלול" showed only the tool list. The browser's items hold a subagent's text and thinking only with `--forward-subagent-text`, never its prompt. The modal now reads the CLI's subagent file through a new route `GET /api/sessions/:id/subagent-transcript?toolUseId=` and draws the whole conversation with `appendItem` (prompt, Markdown text, thinking, tool calls with input and result, nested agents). Falls back to the live items (plus the task prompt) when the CLI has no file. New `lib/transcripts/subagent-transcript.js`, route in `lib/api-routes-tools.js`, `api.subagentTranscript`, `tasks/transcript-dialog.js`, `tasks/subagent-transcript.js` (`liveTranscript`); the button shows for every subagent with a tool call id.
 - Suite 662 (660 pass, 2 skipped; 3 new in `test/subagent-transcript.test.js`, 1 in `test/task-list.test.js`). Real file layout is the one history already reads (`readSubagents`); NOT checked against a real running subagent in a browser.

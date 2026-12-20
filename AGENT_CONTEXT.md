@@ -5,7 +5,7 @@ _Last updated: 2026-12-20 (develop, pushed). History: CHANGELOG.md (older: CHANG
 Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code tab). Zero-npm-dependency Node.js server keeps one long-lived `claude -p --input-format stream-json --output-format stream-json` process per session and uses the CLI's control protocol. Built for a corporate Windows machine (closed/offline, no other terminal); target model is LOCAL (qwen via Ollama at `ANTHROPIC_BASE_URL`), Claude Code 2.1.246 (`npm pack @anthropic-ai/claude-code-win32-x64@2.1.246`). The dev machine runs the same CLI against Anthropic.
 
 ## Current State
-- Shipped: everything in spec.md (660 tests pass: `node --test "test/*.test.js"`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
+- Shipped: everything in spec.md (674 tests pass: `node --test "test/*.test.js"`). Verified only against the fake CLI / fake Ollama (+ real 2.1.246/2.1.308-314 on the dev machine). NOT verified on the real closed machine: see the full list in CHANGELOG-archive.md ("Moved from AGENT_CONTEXT.md").
 - Known limits and accepted security issues (closed network, single user: no auth on 127.0.0.1, cross-site GET mostly closed by `X-Claude-Gui: 1`): ARCHITECTURE.md -> Security; full lists in the archive.
 - Size budget ~150 lines per file; none over since 2026-12-08 (new logic goes into new modules).
 
@@ -31,6 +31,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 
 ## Last Changes
 - 2026-12-20 Subagent "הצגת תמלול" now shows the FULL conversation read from the CLI's subagent file (route `subagent-transcript`, `lib/transcripts/subagent-transcript.js`); live items only as fallback.
+- 2026-12-20 The "הצגת תמלול" modal is live while the task runs (`tasks/transcript-live.js`, `transcript-draw.js`; server cache `transcripts/stamp-cache.js`); not browser-checked.
 - 2026-12-20 Tasks: collapsed row = chevron (start) + title + all badges (`taskBadges`), "הצגת תמלול" modal for subagents (`tasks/subagent-transcript.js`, `transcript-dialog.js`).
 - 2026-12-17 Clawd acts out the session status (thinking, laptop, walking, waving, stalled, cheer on done, worry on error): `clawd/anims.js` + `director.js` + `activity.js`, hand-drawn tables from `dev/clawd-poses/` and Desktop's walking port
 - 2026-12-17 UI restyle toward Claude Desktop: neutral palette in `tokens.css` + `public/css/desktop-theme.css` (shell), `desktop-chat.css` (conversation), `welcome.css` (welcome page laid out like Desktop, command buttons removed), loaded last; needs the user's visual check (Edge, real sessions, split view, dialogs).
