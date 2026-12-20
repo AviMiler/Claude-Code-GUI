@@ -121,3 +121,11 @@ test('transcriptItems: the agent\'s own items plus those of agents it started, i
   assert.deepEqual(transcriptItems([], 'A'), []);
   assert.deepEqual(transcriptCounts(transcriptItems(items, 'A')), { tools: 2, texts: 1, failed: 1 });
 });
+
+test('liveTranscript: the task prompt goes first as a user message; nothing when the browser holds no items', async () => {
+  const { liveTranscript } = await import('../public/js/tasks/subagent-transcript.js');
+  const items = [{ kind: 'tool', id: 'A', name: 'Agent' }, { kind: 'text', text: 'one', parent: 'A' }];
+  assert.deepEqual(liveTranscript(items, { toolUseId: 'A', prompt: 'do it' }).map(item => item.kind), ['user', 'text']);
+  assert.deepEqual(liveTranscript(items, { toolUseId: 'A' }).map(item => item.kind), ['text']);
+  assert.deepEqual(liveTranscript([], { toolUseId: 'A', prompt: 'do it' }), []);
+});

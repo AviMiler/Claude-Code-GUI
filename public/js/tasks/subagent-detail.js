@@ -42,12 +42,12 @@ function promptBlock(task) {
 }
 
 /**
- * @param {object} task a local_agent task (task-tracker shape) @param {object[]} [items] the session's items (what the agent did, subagent-work.js)
+ * @param {object} task a local_agent task (task-tracker shape) @param {object[]} [items] the session's items (what the agent did, subagent-work.js) @param {string|null} [sessionId] the session (its transcript is read from the CLI's file)
  * @returns {HTMLElement} the detail block
  */
-export function subagentDetail(task, items = []) {
+export function subagentDetail(task, items = [], sessionId = null) {
   const tags = [task.model ? h('span', { class: 'badge', dir: 'ltr', title: 'המודל של הסוכן' }, task.model) : null,
     task.spawnDepth > 1 ? h('span', { class: 'badge', title: 'סוכן שהופעל על ידי סוכן אחר' }, `רמה ${task.spawnDepth}`) : null].filter(Boolean);
   return h('div', { class: 'subagent-detail', dataset: { depth: Math.max(1, task.spawnDepth || 1) } },
-    tags.length ? h('div', { class: 'subagent-tags' }, ...tags) : null, contextLine(task), promptBlock(task), subagentWork(task, items), transcriptButton(task, items));
+    tags.length ? h('div', { class: 'subagent-tags' }, ...tags) : null, contextLine(task), promptBlock(task), subagentWork(task, items), transcriptButton(task, items, sessionId));
 }

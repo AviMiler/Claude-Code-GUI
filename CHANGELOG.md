@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (subagent transcript: the full conversation from the CLI's file)
+- Fixed: "הצגת תמלול" showed only the tool list. The browser's items hold a subagent's text and thinking only with `--forward-subagent-text`, never its prompt. The modal now reads the CLI's subagent file through a new route `GET /api/sessions/:id/subagent-transcript?toolUseId=` and draws the whole conversation with `appendItem` (prompt, Markdown text, thinking, tool calls with input and result, nested agents). Falls back to the live items (plus the task prompt) when the CLI has no file. New `lib/transcripts/subagent-transcript.js`, route in `lib/api-routes-tools.js`, `api.subagentTranscript`, `tasks/transcript-dialog.js`, `tasks/subagent-transcript.js` (`liveTranscript`); the button shows for every subagent with a tool call id.
+- Suite 662 (660 pass, 2 skipped; 3 new in `test/subagent-transcript.test.js`, 1 in `test/task-list.test.js`). Real file layout is the one history already reads (`readSubagents`); NOT checked against a real running subagent in a browser.
+
 ## 2026-12-20 (background tasks: collapse, running-now filter, all running in the rail)
 - Changed: the collapsed task row now shows the chevron on the start (right) edge, the title in the middle (it shrinks with an ellipsis; an English title stays on the right) and every badge of the open header (status, kind, agent type) on the left edge, built by one shared `taskBadges` in `tasks/task-format.js`; the open header has the chevron first. CSS in `task-detail.css`.
 - Added: "הצגת תמלול" on subagent tasks (panel and pane): a modal with the agent's whole conversation (messages, every tool call with input and result), nested agents inside their tool row. Frontend only: `tasks/subagent-transcript.js` (pure), `tasks/transcript-dialog.js`, `subagent-detail.js`, `css/task-detail.css`; test in `test/task-list.test.js`. No durations (items have no tool times). Not checked in a real browser.

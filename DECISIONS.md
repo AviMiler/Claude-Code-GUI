@@ -626,6 +626,10 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 **Overrides** the earlier decision above ("no active-only toggle"): the user asked for it.
 **Why:** User request. Collapse applies to every task kind, not only subagents (one shared code path). Not checked in a real browser.
 
+## [2026-12-20] The subagent transcript is read from the CLI's subagent file
+**Decision:** the modal gets its items from `GET /api/sessions/:id/subagent-transcript` (the CLI's `<conversation>/subagents/agent-<id>.jsonl`, translated by the shared translator, the agent's prompt as the first user item); the live session items are only a fallback when there is no file. Supersedes "from the session items" below. Nothing stored; the browser sends only a session id and a tool call id.
+**Why:** User: the modal must show the full transcript like the main chat. The live items lack the agent's text, thinking and prompt unless `--forward-subagent-text` is on; the file (what history already reads, and Desktop's "View transcript") has everything.
+
 ## [2026-12-20] "הצגת תמלול" for subagents opens a modal, not a pane tab
 **Decision:** the full subagent conversation opens in a modal dialog (the file viewer's look), rendered with the chat's own `appendItem`, from the session items of the task's `parent` chain; a snapshot at the click. No durations.
 **Why:** User request (Desktop's "View transcript"). The app already shows file contents in a modal; a pane tab would have to survive pane redraws and per-session state. Items carry no tool times (only user/text `at`), so durations cannot be shown honestly.

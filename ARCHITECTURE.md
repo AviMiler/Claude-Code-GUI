@@ -89,7 +89,7 @@ as GUI-only on purpose. Claims about what the CLI offers are marked UNVERIFIED w
 - Subagents (the Agent tool): the CLI keeps each in `<conversation>/subagents/agent-<id>.jsonl` with a `.meta.json`
   whose `toolUseId` is the tool call that started it (checked on 2.1.312). `transcript-files.js` `readSubagents` reads them (through the same cached reader),
   `history-build.withSubagents` puts their items (`parent` = that id, nested ones too) right after the tool item, as
-  they arrive live. `conversationStamp` includes those files, so a background subagent's progress is read too.
+  they arrive live. `conversationStamp` includes those files, so a background subagent's progress is read too. The "הצגת תמלול" modal reads one agent through `GET /api/sessions/:id/subagent-transcript` (`transcripts/subagent-transcript.js`).
 - Images in a CLI line are stored under an id from their bytes (`images.saveImages(..., { stable: true })`), so a
   build does not add files. The startup sweep (`session-delete.js` `sweepAttachments`, re-exported by `session-service.js`) runs from `server.js` after
   `cliSync.start` built every session, so those images count as used.

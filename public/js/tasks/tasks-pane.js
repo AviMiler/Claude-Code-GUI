@@ -58,7 +58,7 @@ export function createTasksPane({ rerender }) {
       h('div', { class: 'task-head' }, collapseToggle(key, rerender), ...badges),
       h('div', { class: 'task-title', dir: 'auto' }, task.description || task.agent || task.id),
       h('div', { class: 'task-facts' }, facts),
-      isSubagent(task) && subagentDetail(task, session.items),
+      isSubagent(task) && subagentDetail(task, session.items, session.id),
       task.summary && h('div', { class: 'task-summary', dir: 'auto' }, task.summary),
       h('div', { class: 'task-actions' },
         h('button', { type: 'button', class: 'btn small', onClick: () => { if (!shown.delete(key)) { shown.add(key); load(session.id, task); } rerender(); } }, icon('terminal'), open ? 'הסתרת פלט' : 'פלט'),

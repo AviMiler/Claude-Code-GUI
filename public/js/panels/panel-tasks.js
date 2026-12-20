@@ -50,7 +50,7 @@ export function renderTasksPanel(body, context) {
       title: h('span', { class: 'task-name' }, toggle, h('span', { dir: 'auto' }, name)),
       badges,
       sub: h('span', null, facts, task.summary ? h('div', { dir: 'auto' }, task.summary) : null,
-        isSubagent(task) ? subagentDetail(task, context.liveSession()?.items) : null),
+        isSubagent(task) ? subagentDetail(task, context.liveSession()?.items, sessionId) : null),
       actions: [
         button(open.has(task.id) ? 'הסתרת פלט' : 'פלט', toggleOutput, { iconName: 'terminal' }),
         open.has(task.id) ? button('רענון', () => loadOutput(task), { iconName: 'refresh', title: 'קריאה מחדש של סוף הפלט' }) : null,

@@ -76,6 +76,8 @@ export const api = {
   rewind: (id, uuid, mode) => request('POST', `/api/sessions/${id}/rewind`, { uuid, mode }),
   clear: id => request('POST', `/api/sessions/${id}/clear`),
   fork: id => request('POST', `/api/sessions/${id}/fork`),
+  /** A subagent's whole conversation from the CLI's file: { items } (empty when the CLI has no file for it). */
+  subagentTranscript: (sessionId, toolUseId) => request('GET', `/api/sessions/${sessionId}/subagent-transcript?${query({ toolUseId })}`),
   /** Branch and uncommitted line counts of the session's folder: { isRepo, branch, files, untracked, added, removed }. */
   gitSummary: sessionId => request('GET', `/api/sessions/${sessionId}/git-summary`),
   /** The real context window of the session's model: { window, source, estimate, model, warnPercent } (lib/context/). */

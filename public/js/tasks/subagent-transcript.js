@@ -1,4 +1,4 @@
-/** The full conversation of one subagent, picked out of the session items the browser holds (pure, no DOM; items have no per-call times, so no durations). */
+/** What the "הצגת תמלול" modal draws: the file's items (server, lib/transcripts/subagent-transcript.js), or what the browser holds when the CLI has no file yet (pure, no DOM; items have no per-call times, so no durations). */
 
 /**
  * @param {object[]} items the session's items (may be empty or not loaded) @param {string|undefined} toolUseId the subagent's tool call
@@ -14,6 +14,15 @@ export function transcriptItems(items, toolUseId) {
     picked.push(item);
   }
   return picked;
+}
+
+/**
+ * The live fallback: the agent's prompt (the task's) as its first message, then the items the browser holds.
+ * @param {object[]} items the session's items @param {{toolUseId?:string, prompt?:string}} task @returns {object[]}
+ */
+export function liveTranscript(items, task) {
+  const picked = transcriptItems(items, task.toolUseId);
+  return task.prompt && picked.length ? [{ kind: 'user', text: task.prompt, parent: task.toolUseId }, ...picked] : picked;
 }
 
 /** @returns {{tools:number, texts:number, failed:number}} counts for the dialog title */
