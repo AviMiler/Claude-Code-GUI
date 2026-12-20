@@ -19,7 +19,7 @@ export function subagentWork(task, items) {
   });
   const hidden = activity.total - activity.recent.length;
   const failed = activity.failed ? ` · ${activity.failed} נכשלו` : '';
-  const details = h('details', { class: 'subagent-work' }, h('summary', null, `מה הסוכן עשה (${activity.total} קריאות כלים${failed})`),
+  const details = h('details', { class: 'subagent-work' }, h('summary', null, `פעולות (${activity.total} קריאות כלים${failed})`),
     hidden > 0 ? h('div', { class: 'work-more' }, `${hidden} קריאות מוקדמות יותר לא מוצגות`) : null,
     lines.length ? h('ul', null, ...lines) : null,
     activity.lastText ? h('div', { class: 'work-text', dir: 'auto', title: 'הטקסט האחרון של הסוכן' }, activity.lastText) : null);

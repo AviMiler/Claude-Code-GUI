@@ -616,3 +616,7 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 **Decision:** The /tasks panel and the pane list running tasks first (newest first inside each group), have a kind filter (all / agents / commands / other, saved in localStorage `claude-gui.tasks-filter`), and a subagent shows a collapsible "מה הסוכן עשה" block (latest 8 tool calls and latest text) built in the browser from the session items whose `parent` is the task's `toolUseId`. New modules `tasks/task-list.js`, `task-filter.js`, `subagent-activity.js`, `subagent-work.js`.
 **Alternatives considered:** Tracking tool calls per task on the server (grows the rebroadcast task list on every event); an "active only" toggle (running-first already puts them on top).
 **Why:** The CLI is the source of truth and the items already hold the subagent's steps; no new server data. Decided from the request's reading without a question: "detailed" = tool activity and latest text. Not verified in a real browser with a background subagent.
+
+## [2026-12-20] The subagent activity block is labelled "פעולות"
+**Decision:** The collapsible block of a subagent task is renamed from "מה הסוכן עשה" to "פעולות" (summary "פעולות (N קריאות כלים)", suffix and earlier-calls note unchanged). Label only; spec.md, AGENT_CONTEXT.md and the code were updated, the 2026-12-20 entry above is left as history.
+**Why:** The user found the old label disliked; the user gave the new name.
