@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 (transcript modal: the fallback says it is partial)
+- Checked against the user's real subagent files (see DECISIONS.md): the file route returns the prompt, text and tools for all 13 real subagents of this project's session and every other GUI session with subagents; the server side was NOT the cause. The user's symptom (tools only, no prompt, no text) is exactly the browser fallback (a server started before the route existed gives 404, so the modal fell back silently).
+- Changed: the fallback now begins with a warning notice (`liveTranscript(items, task, reason)`): "failed" (the request failed: restart the server) or "missing" (the CLI has no file yet). Real CLI files hold EMPTY thinking blocks (`thinkingDisplay: "updates"`, only a signature): there is nothing to show, so thinking rarely appears even from the file.
+- Tests: new real-shape case in `test/subagent-transcript.test.js`; `test/task-list.test.js` updated. Not checked in a browser.
+
 ## 2026-12-20 (transcript modal updates live)
 - Changed: the "הצגת תמלול" modal follows a running subagent (was a snapshot): re-read on `tasks` events (1 s throttle) and a 4 s safety timer, a last read when the task ends, append-only redraw keeping scroll and open rows, "חי" mark while running; `טוען…` only on the first read. Server: parsed items cached by the subagent files' mtime + size. New: `public/js/tasks/transcript-live.js`, `transcript-live-logic.js`, `transcript-draw.js`, `lib/transcripts/stamp-cache.js`.
 - Suite 674 (672 pass, 2 skipped; 11 new in `test/transcript-live.test.js`). Syntax / unit checked only, NOT checked in a real browser.

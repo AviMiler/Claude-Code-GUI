@@ -125,7 +125,10 @@ test('transcriptItems: the agent\'s own items plus those of agents it started, i
 test('liveTranscript: the task prompt goes first as a user message; nothing when the browser holds no items', async () => {
   const { liveTranscript } = await import('../public/js/tasks/subagent-transcript.js');
   const items = [{ kind: 'tool', id: 'A', name: 'Agent' }, { kind: 'text', text: 'one', parent: 'A' }];
-  assert.deepEqual(liveTranscript(items, { toolUseId: 'A', prompt: 'do it' }).map(item => item.kind), ['user', 'text']);
-  assert.deepEqual(liveTranscript(items, { toolUseId: 'A' }).map(item => item.kind), ['text']);
-  assert.deepEqual(liveTranscript([], { toolUseId: 'A', prompt: 'do it' }), []);
+  // a warning notice always comes first: the fallback is partial (no text/thinking without --forward-subagent-text) and must say so
+  assert.deepEqual(liveTranscript(items, { toolUseId: 'A', prompt: 'do it' }).map(item => item.kind), ['notice', 'user', 'text']);
+  assert.deepEqual(liveTranscript(items, { toolUseId: 'A' }).map(item => item.kind), ['notice', 'text']);
+  assert.deepEqual(liveTranscript([], { toolUseId: 'A', prompt: 'do it' }).map(item => item.kind), ['notice']);
+  const [failed] = liveTranscript([], { toolUseId: 'A' }, 'failed');
+  assert.notEqual(failed.text, liveTranscript([], { toolUseId: 'A' })[0].text); // a server that is too old says restart
 });

@@ -14,15 +14,17 @@ export function transcriptButton(task, items, sessionId) {
   return h('button', { type: 'button', class: 'btn small transcript-open', onClick: () => openTranscript(task, items, sessionId) }, icon('list'), 'הצגת תמלול');
 }
 
-/** The CLI's file when it has one (the whole conversation), else what the browser holds (the session's current items). */
+/** The CLI's file when it has one (the whole conversation), else what the browser holds, with a notice saying why it is partial. */
 async function load(task, sessionId) {
+  let reason = 'missing';
   try {
     const { items: fromFile } = await api.subagentTranscript(sessionId, task.toolUseId);
     if (fromFile.length) return fromFile;
   } catch (error) {
     console.error('[transcript] file not read:', error.message);
+    reason = 'failed';
   }
-  return liveTranscript(state.sessions.get(sessionId)?.items || [], task);
+  return liveTranscript(state.sessions.get(sessionId)?.items || [], task, reason);
 }
 
 /** Opens the modal. The dialog lives on document.body, so the redraws of the task list never touch it; while the task runs it re-reads (see transcript-live.js). */

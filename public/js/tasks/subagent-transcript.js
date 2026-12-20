@@ -16,13 +16,20 @@ export function transcriptItems(items, toolUseId) {
   return picked;
 }
 
+const FALLBACK_NOTICE = {
+  failed: 'לא ניתן לקרוא את הקובץ של ה-CLI (ייתכן שהשרת רץ בגרסה ישנה: יש להפעיל אותו מחדש). מוצגות רק הפעולות שהדפדפן קיבל, בלי הודעות הטקסט וההנמקה.',
+  missing: 'ה-CLI עדיין לא כתב קובץ לסוכן הזה. מוצגות רק הפעולות שהדפדפן קיבל, בלי הודעות הטקסט וההנמקה.',
+};
+
 /**
- * The live fallback: the agent's prompt (the task's) as its first message, then the items the browser holds.
- * @param {object[]} items the session's items @param {{toolUseId?:string, prompt?:string}} task @returns {object[]}
+ * The live fallback: a notice saying the conversation is partial, the agent's prompt (the task's) as its first message, then the items the browser holds.
+ * @param {object[]} items the session's items @param {{toolUseId?:string, prompt?:string}} task
+ * @param {'failed'|'missing'} [reason] why the CLI's file was not used @returns {object[]}
  */
-export function liveTranscript(items, task) {
+export function liveTranscript(items, task, reason = 'missing') {
   const picked = transcriptItems(items, task.toolUseId);
-  return task.prompt && picked.length ? [{ kind: 'user', text: task.prompt, parent: task.toolUseId }, ...picked] : picked;
+  const prompt = task.prompt && picked.length ? [{ kind: 'user', text: task.prompt, parent: task.toolUseId }] : [];
+  return [{ kind: 'notice', level: 'warning', text: FALLBACK_NOTICE[reason] }, ...prompt, ...picked];
 }
 
 /** @returns {{tools:number, texts:number, failed:number}} counts for the dialog title */

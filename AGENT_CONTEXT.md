@@ -30,6 +30,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-20 Transcript modal fallback (browser items only) now starts with a warning notice; the file route was verified on the real subagent files (prompt + text present). Restart the server after pulling.
 - 2026-12-20 Subagent "הצגת תמלול" now shows the FULL conversation read from the CLI's subagent file (route `subagent-transcript`, `lib/transcripts/subagent-transcript.js`); live items only as fallback.
 - 2026-12-20 The "הצגת תמלול" modal is live while the task runs (`tasks/transcript-live.js`, `transcript-draw.js`; server cache `transcripts/stamp-cache.js`); not browser-checked.
 - 2026-12-20 Tasks: collapsed row = chevron (start) + title + all badges (`taskBadges`), "הצגת תמלול" modal for subagents (`tasks/subagent-transcript.js`, `transcript-dialog.js`).

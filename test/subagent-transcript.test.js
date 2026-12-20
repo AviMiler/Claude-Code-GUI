@@ -57,6 +57,27 @@ describe('subagentTranscript', () => {
     assert.equal(subagentTranscript(CONFIG, { cwd: CWD, claudeSessionId: 'nope' }, 'toolu_outer'), null);
   });
 
+  // Line shapes copied from a real CLI 2.1.3xx subagent file (content replaced): the prompt is a plain-string user line, the
+  // CLI writes its own bookkeeping lines between (attachment, api-request*, data-flow-records), and its thinking blocks are
+  // empty ("thinkingDisplay": "updates", only a signature): they are not shown, the prompt and the text are.
+  test('the real file shape: prompt, text and tool calls show; bookkeeping lines and empty thinking do not', () => {
+    const real = { isSidechain: true, agentId: 'a1', userType: 'external' };
+    writeAgent('agent-real', 'toolu_real', [
+      { ...real, type: 'user', message: { role: 'user', content: 'Task prompt' } },
+      { ...real, type: 'attachment', attachment: { type: 'skill_listing', content: 'x' } },
+      { type: 'data-flow-records', records: [] },
+      { type: 'api-request-shape', shape: {} },
+      { type: 'api-request-blob', message: { role: 'user', content: [{ type: 'text', text: 'blob' }] } },
+      { type: 'api-request', requestId: 'r1' },
+      { ...real, type: 'user', isMeta: true, message: { role: 'user', content: [{ type: 'text', text: 'meta text' }] } },
+      { ...real, type: 'assistant', thinkingDisplay: 'updates', message: { role: 'assistant', content: [{ type: 'thinking', thinking: '', signature: 'sig' }] } },
+      { ...real, type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Answer text' }] } },
+      { ...real, type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'toolu_r1', name: 'Read', input: {} }] } },
+      { ...real, type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_r1', content: 'ok' }] } },
+    ]);
+    assert.deepEqual(subagentTranscript(CONFIG, SESSION, 'toolu_real').map(item => item.kind), ['user', 'text', 'tool', 'tool-result']);
+  });
+
   test('an earlier conversation of the session (after /clear) is searched too', () => {
     assert.ok(subagentTranscript(CONFIG, { cwd: CWD, claudeSessionId: 'new', conversations: ['conv-1'] }, 'toolu_outer'));
   });

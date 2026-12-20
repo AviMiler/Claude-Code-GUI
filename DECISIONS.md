@@ -634,6 +634,10 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 **Decision:** the full subagent conversation opens in a modal dialog (the file viewer's look), rendered with the chat's own `appendItem`, from the session items of the task's `parent` chain; a snapshot at the click. No durations.
 **Why:** User request (Desktop's "View transcript"). The app already shows file contents in a modal; a pane tab would have to survive pane redraws and per-session state. Items carry no tool times (only user/text `at`), so durations cannot be shown honestly.
 
+## [2026-12-20] The transcript modal's fallback is visible
+**Decision:** when the CLI's subagent file cannot be used, the modal still shows the browser's items but starts with a warning notice: "failed" (request error, typically a server that must be restarted) or "missing" (the CLI wrote no file yet). It says the text and thinking are not there.
+**Why:** User report: the modal showed only tool calls, no prompt, no text. Real files on the dev machine (13 subagents of the claude-gui session, 8 further GUI sessions) all gave the prompt and text through the route, so the user was on the silent fallback. The prompt line is a plain-string user line; thinking blocks in the real files are empty (`thinkingDisplay: "updates"`, signature only), so no thinking can be shown.
+
 ## [2026-12-20] The transcript modal follows a running subagent live
 **Decision:** while the "הצגת תמלול" modal is open and its task runs, it re-reads `GET /api/sessions/:id/subagent-transcript` on each `tasks` event of the session (throttled to 1 s, trailing) and on a 4 s safety timer, reads once more when the task leaves "running", and stops (no timer, no listener, no fetch) when closed or finished. Redraw appends only the new tail (full redraw only when the file shrank or an earlier item changed), keeps scroll unless the user was at the end, shows a "חי" mark while running. The route caches by the subagent files' mtime and size. No new route.
 **Overrides** the decision above ("a snapshot at the click") and its "no refresh": the user said the transcript is a frozen picture and must update in real time.
