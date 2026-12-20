@@ -625,3 +625,7 @@ _Superseded on 2026-10-30 (storage, ids and route shape): templates are now CLI 
 **Decision:** (1) Every task card (pane) / row (panel) collapses to one compact row (status, title, chevron) and expands again; "כיווץ הכול / הרחבת הכול" for the shown tasks; the state is in memory per "session|task" (`tasks/task-collapse.js`), shared by panel and pane, survives redraws, not a reload. (2) The only cap on running tasks was the rail card "משימות רקע" in the session details pane (first 5): it now has "+N נוספות" / "הצגת פחות". (3) A "רצות עכשיו (N)" toggle in the filter row, saved in localStorage `claude-gui.tasks-running-only`, combined with the kind filter (AND); the kind counts follow it; the empty text says "אין משימות שרצות עכשיו מהסוג שנבחר.".
 **Overrides** the earlier decision above ("no active-only toggle"): the user asked for it.
 **Why:** User request. Collapse applies to every task kind, not only subagents (one shared code path). Not checked in a real browser.
+
+## [2026-12-20] "הצגת תמלול" for subagents opens a modal, not a pane tab
+**Decision:** the full subagent conversation opens in a modal dialog (the file viewer's look), rendered with the chat's own `appendItem`, from the session items of the task's `parent` chain; a snapshot at the click. No durations.
+**Why:** User request (Desktop's "View transcript"). The app already shows file contents in a modal; a pane tab would have to survive pane redraws and per-session state. Items carry no tool times (only user/text `at`), so durations cannot be shown honestly.

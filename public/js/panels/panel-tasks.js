@@ -2,7 +2,7 @@
 import { h, timeAgo, formatTokens } from '../dom.js';
 import { section, row, list, empty, badge, button } from './kit.js';
 import { TASKS_EVENT } from '../events.js';
-import { STATUS, TYPE_LABELS, duration } from '../tasks/task-format.js';
+import { taskBadges, duration } from '../tasks/task-format.js';
 import { readTaskOutput, stopTask } from '../tasks/task-actions.js';
 import { isSubagent, subagentDetail } from '../tasks/subagent-detail.js';
 import { isActive, orderTasks, filterTasks, kindCounts } from '../tasks/task-list.js';
@@ -32,13 +32,14 @@ export function renderTasksPanel(body, context) {
   }
 
   function taskRow(task) {
-    const [label, tone] = STATUS[task.status] || [task.status, ''];
+    const badges = taskBadges(task).map(({ text, tone }) => badge(text, tone));
     const facts = [`התחיל ${timeAgo(task.startedAt)}`, duration(task),
       !isSubagent(task) && task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null, // a subagent's tokens are shown by its context line
       task.usage?.toolUses ? `${task.usage.toolUses} קריאות כלים` : null,
       task.lastTool && task.status === 'running' ? `כלי אחרון: ${task.lastTool}` : null].filter(Boolean).join(' · ');
     const toggle = collapseToggle(`${sessionId}|${task.id}`, draw);
-    if (isCollapsed(`${sessionId}|${task.id}`)) return row({ title: h('span', { dir: 'auto' }, task.description || task.agent || task.id), badges: [badge(label, tone)], actions: [toggle] }); // one compact row
+    const name = task.description || task.agent || task.id;
+    if (isCollapsed(`${sessionId}|${task.id}`)) return h('div', { class: 'list-row task-compact' }, toggle, h('span', { class: 'task-title', dir: 'auto' }, name), h('span', { class: 'task-badges' }, ...badges)); // one compact row: chevron (start), title, the same badges as the open row (end)
     const toggleOutput = () => {
       if (open.delete(task.id)) return draw();
       open.add(task.id);
@@ -46,12 +47,11 @@ export function renderTasksPanel(body, context) {
       return loadOutput(task);
     };
     return row({
-      title: h('span', { dir: 'auto' }, task.description || task.agent || task.id),
-      badges: [badge(label, tone), TYPE_LABELS[task.type] ? badge(TYPE_LABELS[task.type]) : null, task.agent ? badge(task.agent) : null].filter(Boolean),
+      title: h('span', { class: 'task-name' }, toggle, h('span', { dir: 'auto' }, name)),
+      badges,
       sub: h('span', null, facts, task.summary ? h('div', { dir: 'auto' }, task.summary) : null,
         isSubagent(task) ? subagentDetail(task, context.liveSession()?.items) : null),
       actions: [
-        toggle,
         button(open.has(task.id) ? 'הסתרת פלט' : 'פלט', toggleOutput, { iconName: 'terminal' }),
         open.has(task.id) ? button('רענון', () => loadOutput(task), { iconName: 'refresh', title: 'קריאה מחדש של סוף הפלט' }) : null,
         task.status === 'running' ? button('עצירה', () => stopTask(control, task, context.toast), { variant: 'danger', iconName: 'stop' }) : null,

@@ -6,6 +6,12 @@ export const STATUS = {
 };
 export const TYPE_LABELS = { local_bash: 'פקודה', local_agent: 'סוכן משנה', remote_agent: 'סוכן מרוחק', monitor: 'Monitor', local_workflow: 'תהליך' };
 
+/** The badges of a task, the same in its open header and its collapsed row. @param {{status:string, type?:string, agent?:string}} task @returns {{text:string, tone:string}[]} status, kind, agent type */
+export function taskBadges(task) {
+  const [text, tone] = STATUS[task.status] || [task.status, ''];
+  return [{ text, tone }, TYPE_LABELS[task.type] && { text: TYPE_LABELS[task.type], tone: '' }, task.agent && { text: task.agent, tone: '' }].filter(Boolean);
+}
+
 export function duration(task) {
   const ms = task.usage?.durationMs ?? ((task.endedAt || Date.now()) - task.startedAt);
   const seconds = Math.round(ms / 1000);

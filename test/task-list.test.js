@@ -102,3 +102,22 @@ describe('collectActivity', () => {
     assert.equal(found.lastText.length, 601);
   });
 });
+
+test('taskBadges: status, kind and agent type, the same set for the open header and the collapsed row', async () => {
+  const { taskBadges } = await import('../public/js/tasks/task-format.js');
+  assert.deepEqual(taskBadges({ status: 'running', type: 'local_agent', agent: 'general-purpose' }),
+    [{ text: 'רץ', tone: 'info' }, { text: 'סוכן משנה', tone: '' }, { text: 'general-purpose', tone: '' }]);
+  assert.deepEqual(taskBadges({ status: 'completed', type: 'local_bash' }), [{ text: 'הסתיים', tone: 'success' }, { text: 'פקודה', tone: '' }]);
+});
+
+test('transcriptItems: the agent\'s own items plus those of agents it started, in order; nothing for an unknown id', async () => {
+  const { transcriptItems, transcriptCounts } = await import('../public/js/tasks/subagent-transcript.js');
+  const items = [{ kind: 'user', text: 'hi' }, { kind: 'tool', id: 'A', name: 'Agent' }, { kind: 'text', text: 'one', parent: 'A' },
+    { kind: 'tool', id: 'B', name: 'Agent', parent: 'A' }, { kind: 'tool', id: 'C', name: 'Bash', parent: 'B' },
+    { kind: 'tool-result', toolUseId: 'C', parent: 'B', isError: true }, { kind: 'tool', id: 'D', name: 'Bash', parent: 'Z' }, { kind: 'text', text: 'main' }];
+  assert.deepEqual(transcriptItems(items, 'A').map(item => item.id || item.kind), ['text', 'B', 'C', 'tool-result']);
+  assert.deepEqual(transcriptItems(items, 'B').map(item => item.id || item.kind), ['C', 'tool-result']);
+  assert.deepEqual(transcriptItems(items, 'nope'), []);
+  assert.deepEqual(transcriptItems([], 'A'), []);
+  assert.deepEqual(transcriptCounts(transcriptItems(items, 'A')), { tools: 2, texts: 1, failed: 1 });
+});

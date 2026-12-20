@@ -6,6 +6,7 @@
 import { h, formatTokens } from '../dom.js';
 import { buildInfo, contextLevel, percentText, sourceLabel } from '../context/context-info.js';
 import { subagentWork } from './subagent-work.js';
+import { transcriptButton } from './transcript-dialog.js';
 
 const PROMPT_SHOWN_CHARS = 1000;
 const DEFAULT_WARN_PERCENT = 70;
@@ -48,5 +49,5 @@ export function subagentDetail(task, items = []) {
   const tags = [task.model ? h('span', { class: 'badge', dir: 'ltr', title: 'המודל של הסוכן' }, task.model) : null,
     task.spawnDepth > 1 ? h('span', { class: 'badge', title: 'סוכן שהופעל על ידי סוכן אחר' }, `רמה ${task.spawnDepth}`) : null].filter(Boolean);
   return h('div', { class: 'subagent-detail', dataset: { depth: Math.max(1, task.spawnDepth || 1) } },
-    tags.length ? h('div', { class: 'subagent-tags' }, ...tags) : null, contextLine(task), promptBlock(task), subagentWork(task, items));
+    tags.length ? h('div', { class: 'subagent-tags' }, ...tags) : null, contextLine(task), promptBlock(task), subagentWork(task, items), transcriptButton(task, items));
 }

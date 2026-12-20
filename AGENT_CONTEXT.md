@@ -30,6 +30,7 @@ Local web GUI for the Claude Code CLI (Hebrew/RTL, looks like the Desktop Code t
 - Per-area gotchas (model gate, rewind, worktrees, panes, shell, schedule, sidebar, files, etc.): **read the area's line in GOTCHAS.md before changing it.**
 
 ## Last Changes
+- 2026-12-20 Tasks: collapsed row = chevron (start) + title + all badges (`taskBadges`), "הצגת תמלול" modal for subagents (`tasks/subagent-transcript.js`, `transcript-dialog.js`).
 - 2026-12-17 Clawd acts out the session status (thinking, laptop, walking, waving, stalled, cheer on done, worry on error): `clawd/anims.js` + `director.js` + `activity.js`, hand-drawn tables from `dev/clawd-poses/` and Desktop's walking port
 - 2026-12-17 UI restyle toward Claude Desktop: neutral palette in `tokens.css` + `public/css/desktop-theme.css` (shell), `desktop-chat.css` (conversation), `welcome.css` (welcome page laid out like Desktop, command buttons removed), loaded last; needs the user's visual check (Edge, real sessions, split view, dialogs).
 - 2026-12-17 Clawd perched on the composer with Desktop's Lottie animations ported to frame tables (`public/js/clawd/`, regenerate with `dev/clawd-lottie.js` from Desktop's JSON); welcome crab removed; RTL fixes for empty inputs and folder chips. Then the working line's crab removed (one crab while working, user decision); every crab is now still (`crab.js`).

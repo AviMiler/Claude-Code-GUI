@@ -8,7 +8,7 @@ import { api } from '../api.js';
 import { h, timeAgo, formatTokens } from '../dom.js';
 import { icon } from '../icons.js';
 import { toast } from '../ui.js';
-import { STATUS, TYPE_LABELS, duration } from './task-format.js';
+import { taskBadges, duration } from './task-format.js';
 import { readTaskOutput, stopTask } from './task-actions.js';
 import { isSubagent, subagentDetail } from './subagent-detail.js';
 import { isActive, orderTasks, filterTasks, kindCounts } from './task-list.js';
@@ -42,10 +42,10 @@ export function createTasksPane({ rerender }) {
 
   function card(session, task) {
     const key = `${session.id}|${task.id}`;
-    const [label, tone] = STATUS[task.status] || [task.status, ''];
-    if (isCollapsed(key)) { // one compact row: status, title and the expand chevron
+    const badges = taskBadges(task).map(({ text, tone }) => h('span', { class: `badge ${tone}` }, text));
+    if (isCollapsed(key)) { // one compact row: the expand chevron (start), title, the same badges as the open header (end)
       return h('div', { class: 'task-card collapsed', dataset: { status: task.status } },
-        h('div', { class: 'task-compact' }, h('span', { class: `badge ${tone}` }, label), h('span', { class: 'task-title', dir: 'auto' }, task.description || task.agent || task.id), collapseToggle(key, rerender)));
+        h('div', { class: 'task-compact' }, collapseToggle(key, rerender), h('span', { class: 'task-title', dir: 'auto' }, task.description || task.agent || task.id), h('span', { class: 'task-badges' }, ...badges)));
     }
     const open = shown.has(key);
     const entry = outputs.get(key);
@@ -55,8 +55,7 @@ export function createTasksPane({ rerender }) {
       !isSubagent(task) && task.usage?.tokens ? `${formatTokens(task.usage.tokens)} טוקנים` : null, // a subagent's tokens are shown by its context line
       task.usage?.toolUses ? `${task.usage.toolUses} קריאות כלים` : null, task.lastTool && task.status === 'running' ? `כלי אחרון: ${task.lastTool}` : null].filter(Boolean).join(' · ');
     return h('div', { class: 'task-card', dataset: { status: task.status } },
-      h('div', { class: 'task-head' }, h('span', { class: `badge ${tone}` }, label), TYPE_LABELS[task.type] && h('span', { class: 'badge' }, TYPE_LABELS[task.type]),
-        task.agent && h('span', { class: 'badge' }, task.agent), collapseToggle(key, rerender)),
+      h('div', { class: 'task-head' }, collapseToggle(key, rerender), ...badges),
       h('div', { class: 'task-title', dir: 'auto' }, task.description || task.agent || task.id),
       h('div', { class: 'task-facts' }, facts),
       isSubagent(task) && subagentDetail(task, session.items),
