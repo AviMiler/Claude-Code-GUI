@@ -417,6 +417,7 @@ The browser loads metadata (`/api/state`), then the items of the sessions on scr
 | Prompt via stdin JSON, settings via files | Avoids shell quoting and encoding issues (Hebrew, cmd.exe) |
 | Loopback bind + Host/Origin check, file kinds, CLI whitelist | Sessions can run commands; other websites and arbitrary paths must not be reachable |
 | SSE instead of WebSocket | One-way stream, built into browsers and Node |
+| The `@font-face` of the optional UI font is generated (`css/user-font.css`, `lib/static-files.js`): `url()` only while `public/fonts/AnthropicSans.woff2` exists | The proprietary file is not committed, and CSS cannot skip a missing file: a fixed `url()` logged a 404 in every browser (rejected: an empty 204 answer, which the browser would try to decode) |
 
 ## Security
 Threat model: one user on a closed network. The server can do everything Claude Code can, so access to the API equals
